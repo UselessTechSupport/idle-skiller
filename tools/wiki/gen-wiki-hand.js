@@ -46,6 +46,7 @@ IdleWright is a free idle RPG that runs in your browser. Train **${skills.length
 - **Normal** and **Hardcore** characters, up to 5 save slots
 - **10 colour themes**, including the Christmas theme with falling snow
 - Every item has a hover tooltip
+- A **character avatar** that wears your gear, with a hand-drawn sprite for every pet
 
 _Numbers on this wiki come straight from the game's data. XP rates are base values before bonuses._
 `);
@@ -85,14 +86,20 @@ You can have up to **5 character slots** (👤 Characters). When creating one, c
 |---|---|
 | **Left** | All ${skills.length} skills with levels. Click one to open it. |
 | **Middle** | The selected skill: progress bar, actions, and skill-specific panels. Hover anything for a tooltip. |
-| **Right** | Log, then tabs: **Status** (equipment, prayers), **Activities** (farming, Slayer, summoning, clues), **Items** (inventory), **Quests**. |
+| **Right** | Log, then tabs: **Status** (your character avatar, equipment, prayers), **Activities** (farming, Slayer, summoning, clues), **Items** (inventory — click a category header to collapse it), **Quests**. |
 | **Top** | Shop, Characters, Achievements, Log and Settings. |
+
+## Your character
+
+The **Status** tab shows your character wearing everything you have equipped — every helmet, armour piece, weapon, cape, amulet, ring and ammo type has its own look, and higher tiers get fancier. Your equipped **pet** sits beside you, each with its own drawing. Don't want it? **Settings → Show character avatar**.
 
 ## Useful settings
 
 - **Theme** — 10 themes; Christmas is the default this season.
 - **Hide locked actions** / **Hide unaffordable** — shorten long action lists.
 - **Hide outdated tiers** — hides gear recipes you've outgrown (Smithing goes from 128 to about 33 actions at 99).
+- **Show character avatar** — turn the Status-tab character on or off.
+- **Collapsible inventory** — click any category header in the Items tab, or use Collapse all / Expand all.
 - **What's new** — reopen the latest update notes.
 `);
 
