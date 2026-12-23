@@ -71,7 +71,7 @@ When creating a new character, choose between **Normal** (death restores HP and 
 
 **Combat level requirements** are recommendations only — all mobs are attackable at any level; a yellow ⚠ Rec. Lv hint appears when below the suggested level. Slayer level requirements still hard-lock slayer monsters.
 
-**Quests (10 total):** All quests are tracked in the dedicated **Quests tab** in the right panel (filter: All / Completed / Not Started).
+**Quests (11 total):** All quests are tracked in the dedicated **Quests tab** in the right panel (filter: All / Completed / Not Started).
 
 - **Goblin Diplomacy** — collect a Goblin Diplomatic Note from goblins (1/100, guaranteed at 1000kc), defeat the Goblin King quest boss (one-time) to unlock the Goblin King as a repeatable boss. Track progress in Combat → Quests.
 - **Discovering the Lost City** — pickpocket elves (lv 85 Thieving) for a 1/300 chance at a Crystal map fragment; complete via the Quests tab with Agility 70 and Thieving 85 (the fragment is handed in). Reward: unlocks the Crystal Agility Course and crystal tool seed drops.
@@ -83,6 +83,7 @@ When creating a new character, choose between **Normal** (death restores HP and 
 - **The Cold Forge** — Smithing 70, Mining 70, Firemaking 60; hand in 25 Adamant bars, 200 Coal and 50 Yew logs. Reward: permanent +5% Smithing and Mining speed.
 - **Song of the Deep Water** — Fishing 80, Cooking 80, Summoning 60; hand in 50 Cooked sharks and 25 Raw great white sharks. Reward: Abyssal Trench (Fishing 95) and Abyssal eels (Cooking 96, heal 80 — best food).
 - **The Starbound Expedition** — Archaeology 105, Woodcutting 105, Divination 90; hand in 20 Starbark logs and 100 Incandescent energy. Reward: the **Astral Warden** boss (lv 100), which drops the Astral sigil (1/400; +18/18/18/22, +0.5% Legacy Shard chance).
+- 🎄 **A Frostbitten Christmas** — Woodcutting 15, Cooking 25, Crafting 20; hand in 25 Oak logs, 10 Cooked salmon and 5 Gold rings. Reward: Santa hat, 5 Christmas crackers, 25 Mince pies, and **Krampus** — a repeatable lv 40 boss that always drops a Christmas cracker (plus rare Krampus horns and the Snowling pet). Crackers contain one of five coloured party hats, a rare Snow-white party hat or a very rare Golden party hat — and a joke.
 
 #### Support
 
@@ -144,7 +145,7 @@ When creating a new character, choose between **Normal** (death restores HP and 
 - Equipment panel with 12 slots (Head, Weapon, Offhand, Ammo, Neck, Cape, Ring, Body, Gloves, Legs, Feet, Pet) and live stat totals
 - **Item tooltips** — hover any inventory item or equipped slot to see stats, perks, spell school, heal amount, and equip requirements; summoning pouches show effect, familiar duration, activation XP cost, and level requirement; mobile long-press (500ms) triggers the same tooltip
 - Prayer HUD in Activities tab
-- Settings menu — 9 colour themes in a 3×3 grid (Dark, Light, Ocean, Dusk, Lavender, Crimson, Midnight, Sunset, Slate), Compact mode, Hide locked actions, **Hide unaffordable** (hides crafting/smithing/herblore/etc. actions where you lack ingredients), configurable log size (up to 200 lines), Replay Tutorial, Debug Tools access; game log persists across reloads
+- Settings menu — 10 colour themes (Christmas — the default, with falling snow — plus Dark, Light, Ocean, Dusk, Lavender, Crimson, Midnight, Sunset, Slate), Compact mode, Hide locked actions, **Hide unaffordable** (hides crafting/smithing/herblore/etc. actions where you lack ingredients), configurable log size (up to 200 lines), Replay Tutorial, Debug Tools access; game log persists across reloads
 - **Tutorial** — opt-in at character creation (checkbox, on by default); 5-step overlay covering skills, actions, inventory, and next steps; skippable at any time; "First Steps" achievement fires on first completion or skip; replayable from Settings
 - Stop button always visible next to action progress bar
 - **Achievement system** — 87 achievements across Skills, Total Level, Combat, Slayer, and Special categories; filter by All / Hide Completed / Hide Locked; locked achievements require prerequisites (slayer unlocks, quest completion, etc.); select achievements grant permanent passive bonuses (XP% per skill, speed boosts) shown as green badges on the achievement card

@@ -71,6 +71,30 @@
     --locked:#1e2632; --bar:#2e3a4a;
     --fill-green:#94a3b8; --fill-purple:#a78bfa;
   }
+  /* Christmas: pine green, cranberry red and gold, with gentle falling snow */
+  body.christmas-mode{
+    --bg:#0e1d15; --panel:#15291e; --panel2:#1c3427;
+    --line:#2d4a3a; --text:#f4f8f2; --dim:#a3c2b1;
+    --accent:#e0524b; --accent2:#7a1f1c;
+    --locked:#203629; --bar:#2d4a3a;
+    --fill-green:#4ade80; --fill-purple:#facc15;
+    background-image:radial-gradient(ellipse at top, #1b3a2a 0%, var(--bg) 60%);
+    background-attachment:fixed;
+  }
+  body.christmas-mode::before{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:.55;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%),
+      radial-gradient(2px 2px at 140px 80px, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 90px 150px, #fff 50%, transparent 51%),
+      radial-gradient(2.5px 2.5px at 200px 200px, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 260px 40px, #fff 50%, transparent 51%),
+      radial-gradient(2px 2px at 60px 240px, #fff 50%, transparent 51%);
+    background-size:300px 280px;
+    animation:xmas-snow 22s linear infinite;
+  }
+  @keyframes xmas-snow{ from{ background-position:0 0; } to{ background-position:60px 280px; } }
+  @media (prefers-reduced-motion: reduce){ body.christmas-mode::before{ animation:none; } }
   /* Light mode targeted overrides for hardcoded colours */
   body.light-mode .action-btn.selected{ background:var(--accent2); border-color:var(--accent); }
   body.light-mode .action-btn.selected .meta{ color:#166534; }
@@ -827,6 +851,7 @@ const PETS = [
   {id:'pet_void_herald',   name:'Void Herald',    icon:'👁️', skillId:null,           perkType:'special',      perkValue:0,    perkLabel:"Herald's Call: doubles the chance to find clue scrolls"},
   {id:'pet_phoenix_chick', name:'Phoenix Chick',  icon:'🔥', skillId:'firemaking',   perkType:'special',      perkValue:0,    perkLabel:'Phoenix Blessing: 1% chance per Firemaking action to bulk-burn up to 50 logs for 90% XP'},
   {id:'pet_fragment_sprite', name:'Fragment Sprite', icon:'💎', skillId:null, perkType:'legacy_shard_chance', perkValue:0.0025, perkLabel:'+0.25% Legacy Shard drop chance'},
+  {id:'pet_snowling',      name:'Snowling',       icon:'⛄', skillId:null,           perkType:'special',      perkValue:0.002, perkLabel:'Frosty Gift: 0.2% chance per action in any skill to find a Christmas cracker'},
 ];
 
 const JEWELRY_PERKS = {
@@ -1265,6 +1290,9 @@ const SELL_PRICES = {
   tungsten_amulet:20000, core_amulet:26000, forge_amulet:32000,
   pet_tungsten_shard:0,
   harbinger_amulet:50000, astral_sigil:120000,
+  christmas_cracker:500, mince_pie:30, santa_hat:5000, krampus_horns:20000,
+  red_party_hat:1000, blue_party_hat:1000, green_party_hat:1000, yellow_party_hat:1000, purple_party_hat:1000,
+  white_party_hat:10000, golden_party_hat:150000,
   celestial_sword:100000, warlord_chestplate:150000, ancient_platebody:600000,
   abyssal_whip:40000, crystal_tool_seed:80000,
   raw_bird_meat:20, raw_rabbit:30,
@@ -2780,6 +2808,17 @@ const ACTIONS = {
              {item:'starbark_logs',      itemName:'Starbark logs',       chance:0.20,   min:5, max:10, notable:false},
              {item:'uncut_hydrix',       itemName:'Uncut hydrix',        chance:0.02,   min:1, max:1,  notable:true},
              {item:'astral_sigil',       itemName:'Astral sigil',        chance:0.0025, min:1, max:1,  notable:true}]},
+    // Christmas boss — unlocked by A Frostbitten Christmas; always drops a Christmas cracker
+    {id:'krampus', name:'Krampus', category:'Bosses', levelReq:40, xp:4200, ticks:120, questReq:'frostbitten_christmas',
+      spec:{type:'big_hit', interval:15, dmg:18, msg:'Krampus lashes you with a bundle of birch switches!'},
+      stats:{hp:1300, attack:46, defence:32},
+      drops:[{item:'christmas_cracker', itemName:'Christmas cracker', chance:1.00,  min:1,   max:1,    notable:false},
+             {item:'coins',             itemName:'Coins',             chance:1.00,  min:500, max:2000, notable:false},
+             {item:'mince_pie',         itemName:'Mince pie',         chance:0.30,  min:2,   max:5,    notable:false},
+             {item:'big_bones',         itemName:'Big bones',         chance:1.00,  min:1,   max:1,    notable:false},
+             {item:'gold_charm',        itemName:'Gold charm',        chance:0.15,  min:1,   max:1,    notable:false},
+             {item:'krampus_horns',     itemName:'Krampus horns',     chance:0.005, min:1,   max:1,    notable:true},
+             {item:'pet_snowling',      itemName:'Snowling',          chance:0.002, min:1,   max:1,    notable:true}]},
     // Quest Boss — one-time, no drops
     {id:'tungsten_titan_quest', name:'Tungsten Titan (Quest)', category:'Quest Bosses', levelReq:90, xp:0, ticks:320,
       stats:{hp:7000, attack:92, defence:78}, drops:[]},
@@ -3094,6 +3133,13 @@ const COLLECTION_LOG_SOURCES = [
   { id:'boss_karg',   name:'General Karg',     category:'Bosses', items:[{id:'warlord_chestplate', name:'Warlord chestplate',  icon:'🛡️'},{id:'warlord_helm', name:'Warlord helm', icon:'🪖'}]},
   { id:'boss_harbinger',        name:'The Harbinger',                  category:'Bosses', items:[{id:'ancient_platebody',   name:'Ancient platebody',    icon:'🛡️'},{id:'harbinger_amulet', name:'Harbinger amulet', icon:'💀'}]},
   { id:'boss_astral_warden',    name:'Astral Warden',                  category:'Bosses', items:[{id:'astral_sigil', name:'Astral sigil', icon:'🌟'},{id:'uncut_hydrix', name:'Uncut hydrix', icon:'💎'}]},
+  { id:'boss_krampus',          name:'Krampus',                        category:'Bosses', items:[{id:'krampus_horns', name:'Krampus horns', icon:'😈'},{id:'pet_snowling', name:'Snowling', icon:'⛄'}]},
+  { id:'christmas_cracker',     name:'Christmas Crackers',             category:'Christmas', items:[
+    {id:'red_party_hat',    name:'Red party hat',        icon:'🎉'}, {id:'blue_party_hat',   name:'Blue party hat',       icon:'🎉'},
+    {id:'green_party_hat',  name:'Green party hat',      icon:'🎉'}, {id:'yellow_party_hat', name:'Yellow party hat',     icon:'🎉'},
+    {id:'purple_party_hat', name:'Purple party hat',     icon:'🎉'}, {id:'white_party_hat',  name:'Snow-white party hat', icon:'❄️'},
+    {id:'golden_party_hat', name:'Golden party hat',     icon:'👑'},
+  ]},
   { id:'boss_ancient_lich',name:'Ancient Lich', category:'Bosses', items:[{id:'ancient_scroll',name:'Ancient scroll',icon:'📜'}]},
   { id:'boss_void_herald', name:'Void Herald',  category:'Bosses', items:[{id:'herald_amulet',name:"Herald's amulet",icon:'📿'},{id:'dragonstone_charm',name:'Dragonstone charm',icon:'✨'}]},
   { id:'boss_phoenix',     name:'Phoenix',      category:'Bosses', items:[{id:'phoenix_bow',name:'Phoenix bow',icon:'🏹'},{id:'pet_phoenix_chick',name:'Phoenix Chick',icon:'🔥'}]},
@@ -3125,6 +3171,7 @@ const COLLECTION_LOG_SOURCES = [
   ]},
   { id:'boss_pets', name:'Boss Pets', category:'Pets', items:[
     {id:'pet_baby_mole',    name:'Baby Mole',     icon:'🦔'}, {id:'pet_void_wyrm',    name:'Void Wyrm',     icon:'🐲'},
+    {id:'pet_snowling',     name:'Snowling',      icon:'⛄'},
     {id:'pet_deep_spawn',   name:'Deep Spawn',    icon:'🦈'}, {id:'pet_lich_familiar',name:'Lich Familiar', icon:'💀'},
     {id:'pet_solar_hawk',   name:'Solar Hawk',    icon:'🌟'}, {id:'pet_war_pup',      name:'War Pup',       icon:'🐕'},
     {id:'pet_void_spawn',   name:'Void Spawn',    icon:'🌌'}, {id:'pet_void_herald',  name:'Void Herald',   icon:'👁️'},
@@ -3168,7 +3215,7 @@ const MOB_CLOG_SOURCE = {
   void_stalker:'mob_void_stalker',
   goblin_king:'boss_goblin_king',
   burrower:'boss_burrower', void_dragon:'boss_void_dragon', deep_kings:'boss_deep_kings',
-  solara:'boss_solara', karg:'boss_karg', harbinger:'boss_harbinger', astral_warden:'boss_astral_warden',
+  solara:'boss_solara', karg:'boss_karg', harbinger:'boss_harbinger', astral_warden:'boss_astral_warden', krampus:'boss_krampus',
   ice_warrior:'mob_ice_warrior', vampire:'mob_vampire', ancient_lich:'boss_ancient_lich',
   void_herald:'boss_void_herald',
   phoenix:'boss_phoenix',
@@ -3181,6 +3228,7 @@ const OPENABLE_CLOG_SOURCE = {
   baby_impling_jar:'jar_baby', eclectic_impling_jar:'jar_eclectic', dragon_impling_jar:'jar_dragon',
   earth_impling_jar:'jar_earth', nature_impling_jar:'jar_nature', kingly_impling_jar:'jar_kingly',
   fire_spirit:'firemaking_spirit',
+  christmas_cracker:'christmas_cracker',
   red_bird_egg:'woodcutting_bonus',
   blue_bird_egg:'woodcutting_bonus',
   green_bird_egg:'woodcutting_bonus',
@@ -3189,7 +3237,7 @@ const OPENABLE_CLOG_SOURCE = {
 const CLOG_KILL_SOURCE = {
   boss_goblin_king:'goblin_king', boss_burrower:'burrower',
   boss_void_dragon:'void_dragon', boss_deep_kings:'deep_kings',
-  boss_solara:'solara', boss_karg:'karg', boss_harbinger:'harbinger', boss_astral_warden:'astral_warden',
+  boss_solara:'solara', boss_karg:'karg', boss_harbinger:'harbinger', boss_astral_warden:'astral_warden', boss_krampus:'krampus',
   boss_ancient_lich:'ancient_lich', boss_void_herald:'void_herald',
   boss_phoenix:'phoenix',
   mob_goblin:'goblin', mob_hill_giant:'hill_giant',
@@ -3204,6 +3252,7 @@ const CLOG_OPEN_SOURCE = {
   jar_nature:'nature_impling_jar', jar_dragon:'dragon_impling_jar',
   jar_kingly:'kingly_impling_jar',
   firemaking_spirit:'fire_spirit',
+  christmas_cracker:'christmas_cracker',
 };
 const CHARM_IDS = new Set(['gold_charm','green_charm','crimson_charm','blue_charm']);
 const OPEN_ALL_ITEMS = new Set([
@@ -3211,6 +3260,7 @@ const OPEN_ALL_ITEMS = new Set([
   'birds_nest_seeds','birds_nest_ring',
   'birds_nest_egg_red','birds_nest_egg_blue','birds_nest_egg_green',
   'fire_spirit',
+  'christmas_cracker',
 ]);
 
 /* ---- Achievements ---- */
@@ -3397,6 +3447,27 @@ function getAction(skillId, actionId){
 
 /* Openable items — weighted reward tables */
 const OPENABLE_ITEMS = {
+  // Christmas cracker — a paper party hat and a terrible joke
+  christmas_cracker:{rewards:[
+    {id:'red_party_hat',    name:'Red party hat',        weight:20},
+    {id:'blue_party_hat',   name:'Blue party hat',       weight:20},
+    {id:'green_party_hat',  name:'Green party hat',      weight:20},
+    {id:'yellow_party_hat', name:'Yellow party hat',     weight:20},
+    {id:'purple_party_hat', name:'Purple party hat',     weight:20},
+    {id:'white_party_hat',  name:'Snow-white party hat', weight:4},
+    {id:'golden_party_hat', name:'Golden party hat',     weight:0.25},
+  ], jokes:[
+    'Why was the snowman looking through the carrots? He was picking his nose.',
+    'What do elves learn at school? The elf-abet.',
+    'Why did the turkey join the band? It had the drumsticks.',
+    'What do you get if you cross a snowman with a vampire? Frostbite.',
+    'How does a sheep say Merry Christmas? Fleece Navidad!',
+    "What is every elf's favourite music? Wrap.",
+    'Why are Christmas trees bad at knitting? They keep dropping their needles.',
+    'What falls at the North Pole but never gets hurt? Snow.',
+    'What do you call a cat on the beach at Christmas? Sandy Claws.',
+    'Why did the gingerbread man go to the doctor? He was feeling crummy.',
+  ]},
   sedimentary_geode:{rewards:[
     {id:'rune_essence',      name:'Rune essence',      weight:60, minCount:25,  maxCount:50},
     {id:'uncut_sapphire',    name:'Uncut sapphire',    weight:50},
@@ -3655,6 +3726,17 @@ const ITEM_STATS = {
   warlord_helm:{defence:40, attack:10},
   prospector_helm:{defence:12, desc:"Senses companion ores while mining — yields one paired ore per action for certain rocks. No XP is granted for the bonus ore."},
   harbinger_amulet:{attack:15, range:15, mage:15, defence:20, dropRate:5},
+  santa_hat:       {defence:3, dropRate:2, desc:'Ho ho ho! A festive hat for saving Christmas.'},
+  krampus_horns:   {defence:10, attack:4, desc:"Krampus's curling horns, worn as a trophy. Fearsome and festive."},
+  red_party_hat:   {defence:1, desc:'A red paper party hat from a Christmas cracker.'},
+  blue_party_hat:  {defence:1, desc:'A blue paper party hat from a Christmas cracker.'},
+  green_party_hat: {defence:1, desc:'A green paper party hat from a Christmas cracker.'},
+  yellow_party_hat:{defence:1, desc:'A yellow paper party hat from a Christmas cracker.'},
+  purple_party_hat:{defence:1, desc:'A purple paper party hat from a Christmas cracker.'},
+  white_party_hat: {defence:2, desc:'A rare snow-white party hat. Somehow it never gets creased.'},
+  golden_party_hat:{defence:3, dropRate:1, desc:'A golden party hat — the rarest prize a cracker can hold.'},
+  christmas_cracker:{desc:'Pull it! Contains a paper party hat and a terrible joke.'},
+  mince_pie:       {desc:'A warm, spiced mince pie. Heals 12 HP.'},
   astral_sigil:{attack:18, range:18, mage:18, defence:22, desc:'A sigil that fell with the Astral Warden. Doubles the base Legacy Shard chance.'},
   herald_amulet:   {attack:10, range:10, mage:10, defence:15, dropRate:3, desc:"A tri-stat amulet from the Void Herald. Boosts all combat styles and increases drop rates."},
   leviathan_fang:  {desc:'A relic from the Leviathan Kings. Needed for the Echoes of the Deep quest.'},
@@ -3989,7 +4071,8 @@ const EQUIP_SLOTS = {
   air_rune:'ammo', water_rune:'ammo', earth_rune:'ammo',  fire_rune:'ammo',
   mind_rune:'ammo', cosmic_rune:'ammo', chaos_rune:'ammo', nature_rune:'ammo',
   law_rune:'ammo',  death_rune:'ammo',  blood_rune:'ammo', soul_rune:'ammo',
-  warlord_helm:'head', harbinger_amulet:'neck', astral_sigil:'neck', herald_amulet:'neck', ice_gloves:'gloves',
+  warlord_helm:'head', harbinger_amulet:'neck', astral_sigil:'neck', santa_hat:'head', krampus_horns:'head',
+  red_party_hat:'head', blue_party_hat:'head', green_party_hat:'head', yellow_party_hat:'head', purple_party_hat:'head', white_party_hat:'head', golden_party_hat:'head', herald_amulet:'neck', ice_gloves:'gloves',
   ...Object.fromEntries(SKILLCAPES.map(c => [c.id, 'cape'])),
   ...Object.fromEntries(PETS.map(p => [p.id, 'pet'])),
   amulet_of_skill:'neck', spirit_catcher:'neck', combat_pendant:'neck', adventurers_amulet:'neck',
@@ -4046,7 +4129,7 @@ const FOOD_HEALS = {
   cooked_salmon:12, cooked_tuna:15, cooked_lobster:20,
   cooked_swordfish:25, cooked_monkfish:30, cooked_shark:40,
   cooked_great_white_shark:45, cooked_cavefish:50,
-  cooked_rocktail:55, cooked_sailfish:70, cooked_abyssal_eel:80,
+  cooked_rocktail:55, cooked_sailfish:70, cooked_abyssal_eel:80, mince_pie:12,
 };
 
 const POTION_EFFECTS = {
@@ -4173,7 +4256,7 @@ function freshState(){
     quests:         {},  // { questId: true } — completed quests
     autoOpenItems:  false,
     uiCollapsed:    {},  // { sectionId: true } — collapsed UI sections
-    settings:       { theme:'dark', compactMode:false, hideLocked:false, hideUnaffordable:false, hideOutdated:false, logLimit:60, inventorySort:'name' },
+    settings:       { theme:'christmas', compactMode:false, hideLocked:false, hideUnaffordable:false, hideOutdated:false, logLimit:60, inventorySort:'name' },
     archaeology:    { artifacts:{}, activePerks:{} },
     slayer:         { points:0, task:null, unlocks:{}, totalTasksDone:0, autoTask:false, autoTaskMasterId:'turael' },
     batch:          { limit:0, done:0 },
@@ -7396,6 +7479,8 @@ function completeAction(action, silent){
 const DG_PET_CHANCE = { small_floor: 1/250, large_floor: 1/125, hardmode_floor: 1/50 };
 function rollSkillPet(skillId, action){
   rollCardDrop(skillId);
+  // Snowling: Frosty Gift — small chance per action to find a Christmas cracker
+  if (state.equipment?.pet === 'pet_snowling' && Math.random() < 0.002) grantItem('christmas_cracker', 'Christmas cracker', 1);
   // Skilling pets — 1/5000 per action (0.0002); only if not already owned/equipped.
   // Runs online (via checkBonusDrop) and during offline catch-up.
   const _tryPet = (id, name, icon, msg, chance = 0.0002) => {
@@ -7622,6 +7707,7 @@ const QUEST_NAMES = {
   cold_forge:          'The Cold Forge',
   deep_water:          'Song of the Deep Water',
   starbound_expedition:'The Starbound Expedition',
+  frostbitten_christmas:'A Frostbitten Christmas',
 };
 const QUEST_COMPLETE_MSGS = {
   lost_city:           'The Crystal course is now accessible.',
@@ -7634,6 +7720,7 @@ const QUEST_COMPLETE_MSGS = {
   cold_forge:          'The forge burns again. Smithing and Mining are permanently 5% faster.',
   deep_water:          'The Abyssal Trench is open to Fishing, and Abyssal eels can be cooked.',
   starbound_expedition:'The Astral Warden has descended — challenge it in the Bosses tab.',
+  frostbitten_christmas:'Christmas is saved! Krampus is still lurking — hunt him in the Bosses tab for Christmas crackers. 🎄',
 };
 const QUEST_DATA = [
   {
@@ -7779,6 +7866,24 @@ const QUEST_DATA = [
     ],
     handIn: [{id:'starbark_logs', count:20}, {id:'incandescent_energy', count:100}],
     rewards: 'Unlocks the Astral Warden boss (level 100) · Drops the Astral sigil (+18/18/18/22, +0.5% Legacy Shard chance)',
+    completable: true,
+  },
+  {
+    id: 'frostbitten_christmas',
+    name: 'A Frostbitten Christmas',
+    icon: '🎄',
+    lore: 'Krampus has crept down from the mountains and stolen the village\'s Christmas — the feast, the gifts, even the yule log. Bring the village what it needs to celebrate, then go after the horned thief yourself.',
+    requirements: [
+      {type:'skill', id:'woodcutting', level:15, label:'Woodcutting 15'},
+      {type:'skill', id:'cooking',     level:25, label:'Cooking 25'},
+      {type:'skill', id:'crafting',    level:20, label:'Crafting 20'},
+      {type:'item',  id:'oak_logs',       count:25, label:'25 Oak logs for the yule fire (handed in)'},
+      {type:'item',  id:'cooked_salmon',  count:10, label:'10 Cooked salmon for the feast (handed in)'},
+      {type:'item',  id:'gold_ring',      count:5,  label:'5 Gold rings as gifts (handed in)'},
+    ],
+    handIn: [{id:'oak_logs', count:25}, {id:'cooked_salmon', count:10}, {id:'gold_ring', count:5}],
+    rewardItems: [{id:'santa_hat', name:'Santa hat', count:1}, {id:'christmas_cracker', name:'Christmas cracker', count:5}, {id:'mince_pie', name:'Mince pie', count:25}],
+    rewards: '🎅 Santa hat · 5 Christmas crackers · 25 Mince pies · Unlocks Krampus, a repeatable boss that always drops a Christmas cracker',
     completable: true,
   },
 ];
@@ -8517,6 +8622,7 @@ function openItem(itemId){
   if (_openClogSrc) logCollectionDrop(_openClogSrc, reward.id, qty);
   const qtyStr = qty > 1 ? `${qty.toLocaleString()}× ` : '';
   log(`📦 Opened ${state.itemNames[itemId]}: received ${qtyStr}${reward.name}!`);
+  if (entry.jokes) log(`🎉 *BANG!* The cracker's joke reads: "${entry.jokes[Math.floor(Math.random() * entry.jokes.length)]}"`);
   checkAchievements();
   render();
 }
@@ -8697,7 +8803,7 @@ function log(msg){
 /* ---- Settings ---- */
 function applySettings(){
   const s = state.settings || {};
-  ['light-mode','ocean-mode','dusk-mode','lavender-mode','crimson-mode','midnight-mode','sunset-mode','slate-mode'].forEach(c => document.body.classList.remove(c));
+  ['light-mode','ocean-mode','dusk-mode','lavender-mode','crimson-mode','midnight-mode','sunset-mode','slate-mode','christmas-mode'].forEach(c => document.body.classList.remove(c));
   if (s.theme && s.theme !== 'dark') document.body.classList.add(s.theme + '-mode');
   document.body.classList.toggle('compact-mode', !!s.compactMode);
 }
@@ -8902,6 +9008,7 @@ function renderSettings(){
     {id:'midnight', label:'🌌 Midnight'},
     {id:'sunset',   label:'🌸 Sunset'},
     {id:'slate',    label:'🪨 Slate'},
+    {id:'christmas',label:'🎄 Christmas'},
   ];
   const themeDiv = document.createElement('div');
   themeDiv.className = 'theme-btns';
@@ -10235,8 +10342,10 @@ function init(){
     if (state.itemNames[id]) state.itemNames[id] = newName;
   if (!state.slayer.unlocks) state.slayer.unlocks = {};
   if (state.slayer.totalTasksDone === undefined) state.slayer.totalTasksDone = 0;
-  if (!state.settings) state.settings = { theme:'dark', compactMode:false, hideLocked:false, logLimit:60 };
-  if (state.settings.theme       == null) state.settings.theme       = 'dark';
+  if (!state.settings) state.settings = { theme:'christmas', compactMode:false, hideLocked:false, logLimit:60 };
+  if (state.settings.theme       == null) state.settings.theme       = 'christmas';
+  // Christmas 2026 update: switch everyone to the Christmas theme once (they can change it back in Settings)
+  if (!state.settings.xmasTheme2026){ state.settings.theme = 'christmas'; state.settings.xmasTheme2026 = true; }
   if (state.settings.compactMode == null) state.settings.compactMode = false;
   if (state.settings.hideLocked       == null) state.settings.hideLocked       = false;
   if (state.settings.hideUnaffordable == null) state.settings.hideUnaffordable = false;
