@@ -800,17 +800,17 @@ const PETS = [
   {id:'pet_dig_sprite',    name:'Dig Sprite',     icon:'🏺', skillId:'archaeology',  perkType:'special',      perkValue:0,    perkLabel:'10% chance per dig to progress a random other artifact at the same site'},
   // Bird egg pets — hatched from bird eggs (obtained via bird\'s nests in Woodcutting)
   {id:'pet_crimson_finch', name:'Crimson Finch',  icon:'🐦‍🔥', skillId:'woodcutting', perkType:'special',      perkValue:0.05, perkLabel:"5% extra chance per woodcutting action to find a bird's nest"},
-  {id:'pet_blue_jay',      name:'Blue Jay',       icon:'🐦',   skillId:'fishing',    perkType:'special',      perkValue:0.05, perkLabel:'5% chance per fishing action to catch a bonus fish'},
+  {id:'pet_blue_jay',      name:'Blue Jay',       icon:'🪶',   skillId:'fishing',    perkType:'special',      perkValue:0.05, perkLabel:'5% chance per fishing action to catch a bonus fish'},
   {id:'pet_green_parrot',  name:'Green Parrot',   icon:'🦜',   skillId:'farming',    perkType:'special',      perkValue:0.05, perkLabel:'5% chance per herb harvest to yield one extra herb'},
   // Boss pets
   {id:'pet_baby_mole',     name:'Baby Mole',      icon:'🦔', skillId:null,           perkType:'drop_rate_pct',perkValue:0.05, perkLabel:'+5% drop rate'},
-  {id:'pet_void_wyrm',     name:'Void Wyrm',      icon:'🐲', skillId:null,           perkType:'hp_regen_mult',perkValue:0.15, perkLabel:'+15% HP regen rate'},
+  {id:'pet_void_wyrm',     name:'Void Wyrm',      icon:'🐲', skillId:null,           perkType:'special',      perkValue:0.25, perkLabel:"Dragon's Hoard: +25% coins from monster drops"},
   {id:'pet_deep_spawn',    name:'Deep Spawn',     icon:'🦈', skillId:'slayer',       perkType:'special',      perkValue:0,    perkLabel:'+10% damage to monsters while on a Slayer task'},
-  {id:'pet_lich_familiar', name:'Lich Familiar',  icon:'💀', skillId:null,           perkType:'prayer_drain', perkValue:0.10, perkLabel:'-10% Prayer drain rate'},
+  {id:'pet_lich_familiar', name:'Lich Familiar',  icon:'💀', skillId:null,           perkType:'special',      perkValue:0,    perkLabel:'Undying: survive a killing blow with 1 HP (once every 10 minutes)'},
   {id:'pet_solar_hawk',    name:'Solar Hawk',     icon:'🌟', skillId:null,           perkType:'ranged_dmg',   perkValue:0.05, perkLabel:'+5% Ranged damage'},
   {id:'pet_war_pup',       name:'War Pup',        icon:'🐕', skillId:null,           perkType:'melee_dmg',    perkValue:0.05, perkLabel:'+5% Melee damage'},
   {id:'pet_void_spawn',    name:'Void Spawn',     icon:'🌌', skillId:null,           perkType:'xp_pct',       perkValue:0.05, perkLabel:'+5% all XP'},
-  {id:'pet_void_herald',   name:'Void Herald',    icon:'🐲', skillId:null,           perkType:'drop_rate_pct',perkValue:0.03, perkLabel:'+3% drop rate'},
+  {id:'pet_void_herald',   name:'Void Herald',    icon:'👁️', skillId:null,           perkType:'special',      perkValue:0,    perkLabel:"Herald's Call: doubles the chance to find clue scrolls"},
   {id:'pet_phoenix_chick', name:'Phoenix Chick',  icon:'🔥', skillId:'firemaking',   perkType:'special',      perkValue:0,    perkLabel:'Phoenix Blessing: 1% chance per Firemaking action to bulk-burn up to 50 logs for 90% XP'},
   {id:'pet_fragment_sprite', name:'Fragment Sprite', icon:'💎', skillId:null, perkType:'legacy_shard_chance', perkValue:0.0025, perkLabel:'+0.25% Legacy Shard drop chance'},
 ];
@@ -2889,7 +2889,7 @@ const COLLECTION_LOG_SOURCES = [
     {id:'birds_nest_egg_blue', name:"Bird's nest (blue egg)", icon:'🥚'},
     {id:'birds_nest_egg_green',name:"Bird's nest (grn egg)",  icon:'🥚'},
     {id:'pet_crimson_finch',   name:'Crimson Finch',          icon:'🐦‍🔥'},
-    {id:'pet_blue_jay',        name:'Blue Jay',               icon:'🐦'},
+    {id:'pet_blue_jay',        name:'Blue Jay',               icon:'🪶'},
     {id:'pet_green_parrot',    name:'Green Parrot',           icon:'🦜'},
   ]},
   { id:'firemaking_spirit', name:'Fire Spirit', category:'Woodcutting', items:[
@@ -3058,7 +3058,7 @@ const COLLECTION_LOG_SOURCES = [
     {id:'pet_baby_mole',    name:'Baby Mole',     icon:'🦔'}, {id:'pet_void_wyrm',    name:'Void Wyrm',     icon:'🐲'},
     {id:'pet_deep_spawn',   name:'Deep Spawn',    icon:'🦈'}, {id:'pet_lich_familiar',name:'Lich Familiar', icon:'💀'},
     {id:'pet_solar_hawk',   name:'Solar Hawk',    icon:'🌟'}, {id:'pet_war_pup',      name:'War Pup',       icon:'🐕'},
-    {id:'pet_void_spawn',   name:'Void Spawn',    icon:'🌌'}, {id:'pet_void_herald',  name:'Void Herald',   icon:'🐲'},
+    {id:'pet_void_spawn',   name:'Void Spawn',    icon:'🌌'}, {id:'pet_void_herald',  name:'Void Herald',   icon:'👁️'},
     {id:'pet_phoenix_chick',name:'Phoenix Chick', icon:'🔥'}, {id:'pet_tungsten_shard',name:'Tungsten Shard',icon:'🪨'},
   ]},
   // Clue Scrolls
@@ -5123,6 +5123,13 @@ function combatTick(){
       if (idx >= 0) eatFood(idx);
     }
   }
+  // Lich Familiar: Undying — survive a killing blow with 1 HP, once every 10 minutes
+  if (state.combat.hp <= 0 && state.equipment?.pet === 'pet_lich_familiar'
+      && Date.now() >= (state.combat.undyingReadyAt || 0)){
+    state.combat.hp = 1;
+    state.combat.undyingReadyAt = Date.now() + 10 * 60 * 1000;
+    log('💀 Your Lich Familiar refuses to let you die! (Undying — ready again in 10 minutes)');
+  }
   if (state.combat.hp <= 0){
     if (state.hardcore){
       state.dead         = true;
@@ -6819,6 +6826,8 @@ function completeAction(action, silent){
       if (Math.random() < adjChance){
         let qty = (drop.min || 1) + Math.floor(Math.random() * ((drop.max || 1) - (drop.min || 1) + 1));
         if (state.upgrades?.charming_imp && CHARM_IDS.has(drop.item)) qty = Math.ceil(qty * 1.1);
+        // Void Wyrm: Dragon's Hoard — +25% coins from monster drops
+        if (drop.item === 'coins' && state.equipment?.pet === 'pet_void_wyrm') qty = Math.ceil(qty * 1.25);
         if (state.upgrades?.bonecrusher && state.upgrades?.bonecrusher_on){
           const _bone = BONE_TIERS.find(b => b.item === drop.item);
           if (_bone){
@@ -7257,8 +7266,8 @@ function checkBonusDrop(skillId, action, silent = false){
 
   rollSkillPet(skillId, action);
 
-  // Clue scrolls — 1/1000 per action; tier based on action level requirement
-  if (Math.random() < 0.001){
+  // Clue scrolls — 1/1000 per action (1/500 with Void Herald); tier based on action level requirement
+  if (Math.random() < (state.equipment?.pet === 'pet_void_herald' ? 0.002 : 0.001)){
     const lvl = action?.levelReq || 1;
     const tier = lvl >= 100 ? 'master' : lvl >= 85 ? 'elite' : lvl >= 70 ? 'hard' : lvl >= 40 ? 'medium' : 'easy';
     const itemId = `clue_scroll_${tier}`;
