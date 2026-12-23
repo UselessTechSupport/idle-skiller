@@ -336,16 +336,18 @@
   .tab-btn:hover{border-color:var(--accent); color:var(--text);}
   .tab-btn.active{border-color:var(--accent); background:var(--accent2); color:var(--text);}
 
-  /* Avatar (paper doll) — animations use transforms only, so they stay cheap */
-  .avatar-stage{ position:relative; width:180px; margin:0 auto 8px; }
-  .avatar-svg{ width:150px; height:auto; display:block; margin:0 auto; animation:av-bob 3.2s ease-in-out infinite; will-change:transform; }
-  @keyframes av-bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-2px); } }
+  /* Avatar (paper doll). Fixed size + strict containment: the equipment panel below is rebuilt
+     every tick, and containment stops that from re-laying-out or repainting the avatar.
+     No idle animations — just a one-off hop when gear changes. */
+  .avatar-stage{ position:relative; width:180px; height:174px; margin:0 auto 8px; contain:strict; }
+  .avatar-svg{ width:150px; height:181px; display:block; margin:0 auto; }
   .avatar-pet{ position:absolute; right:2px; bottom:8px; width:42px; height:42px; border-radius:50%;
     background:radial-gradient(circle at 50% 35%, var(--panel2), var(--panel)); border:1px solid var(--line);
-    display:flex; align-items:center; justify-content:center; font-size:24px; line-height:1;
-    animation:av-pet 1.7s ease-in-out infinite; will-change:transform; }
-  @keyframes av-pet{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
-  @media (prefers-reduced-motion: reduce){ .avatar-svg, .avatar-pet{ animation:none; } }
+    display:flex; align-items:center; justify-content:center; font-size:24px; line-height:1; }
+  .avatar-stage.hop .avatar-svg{ animation:av-hop .45s ease-out 1; }
+  .avatar-stage.hop .avatar-pet{ animation:av-hop .45s ease-out .1s 1; }
+  @keyframes av-hop{ 0%,100%{ transform:translateY(0); } 40%{ transform:translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce){ .avatar-stage.hop .avatar-svg, .avatar-stage.hop .avatar-pet{ animation:none; } }
 
   /* What's new (update notes) */
   #updateOverlay{ z-index:1100; }
@@ -4288,7 +4290,7 @@ function freshState(){
     quests:         {},  // { questId: true } — completed quests
     autoOpenItems:  false,
     uiCollapsed:    {},  // { sectionId: true } — collapsed UI sections
-    settings:       { theme:'christmas', compactMode:false, hideLocked:false, hideUnaffordable:false, hideOutdated:false, logLimit:60, inventorySort:'name' },
+    settings:       { theme:'christmas', compactMode:false, hideLocked:false, hideUnaffordable:false, hideOutdated:false, showAvatar:true, logLimit:60, inventorySort:'name' },
     archaeology:    { artifacts:{}, activePerks:{} },
     slayer:         { points:0, task:null, unlocks:{}, totalTasksDone:0, autoTask:false, autoTaskMasterId:'turael' },
     batch:          { limit:0, done:0 },
@@ -8290,12 +8292,14 @@ function avatarSvg(eq){
 let _avatarSig = '';
 function renderAvatar(){
   const el = $('avatarPanel'); if (!el) return;
+  if (state.settings?.showAvatar === false){ if (el.childElementCount){ el.innerHTML = ''; _avatarSig = ''; } return; } // turned off in Settings
   const eq = state.equipment || {};
   const sig = JSON.stringify(eq);
   if (sig === _avatarSig && el.childElementCount) return; // only redraw when gear changes
   _avatarSig = sig;
   const pet = eq.pet ? PETS.find(p => p.id === eq.pet) : null;
-  el.innerHTML = `<div class="avatar-stage">${avatarSvg(eq)}` +
+  const hop = el.childElementCount > 0; // hop on gear changes, not on first draw
+  el.innerHTML = `<div class="avatar-stage${hop ? ' hop' : ''}">${avatarSvg(eq)}` +
     (pet ? `<div class="avatar-pet" data-tipid="${pet.id}" title="${pet.name}"><span>${pet.icon}</span></div>` : '') + `</div>`;
 }
 
@@ -8310,6 +8314,7 @@ const GAME_UPDATE = {
     { title: '🧍 New: your character avatar', items: [
       'Your character now appears on the <b>Status</b> tab, wearing whatever you equip. Every helmet, armour piece, weapon, cape, amulet, ring and ammo type has its own look — and higher tiers get fancier, from plain bronze to glowing Worldcore.',
       'Your <b>pet</b> keeps you company beside your character.',
+      'Prefer a cleaner panel? Turn it off in <b>Settings → Show character avatar</b>.',
     ]},
     { title: '🎄 Christmas', items: [
       '<b>New quest: A Frostbitten Christmas</b> — Krampus has stolen Christmas! Needs Woodcutting 15, Cooking 25 and Crafting 20. Rewards a Santa hat, crackers and mince pies.',
@@ -9408,6 +9413,9 @@ function renderSettings(){
 
   row(dispGrp, 'Compact mode', 'Tighter card/button padding — more content per screen',
     toggleBtn(s.compactMode, () => { s.compactMode = !s.compactMode; applySettings(); renderSettings(); }));
+
+  row(dispGrp, 'Show character avatar', 'Draw your character and pet on the Status tab',
+    toggleBtn(s.showAvatar !== false, () => { s.showAvatar = s.showAvatar === false; renderAvatar(); renderSettings(); }));
 
   const invSortSel = document.createElement('select');
   invSortSel.style.cssText = 'background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:13px;';
@@ -10741,6 +10749,7 @@ function init(){
   if (state.settings.hideLocked       == null) state.settings.hideLocked       = false;
   if (state.settings.hideUnaffordable == null) state.settings.hideUnaffordable = false;
   if (state.settings.hideOutdated     == null) state.settings.hideOutdated     = false;
+  if (state.settings.showAvatar       == null) state.settings.showAvatar       = true;
   if (state.settings.logLimit        == null) state.settings.logLimit        = 60;
   if (state.settings.inventorySort   == null) state.settings.inventorySort   = 'name';
   applySettings();
