@@ -1094,8 +1094,8 @@ const METAL_TIERS = [
   {id:'mithril',   name:'Mithril',   barItem:'mithril_bar',   barName:'Mithril bar',   levelReq:30,  xpPerBar:60,  defBase:36, atkBase:2, rngPen:-2, magPen:-4, weaponAtk:33},
   {id:'adamant',   name:'Adamant',   barItem:'adamant_bar',   barName:'Adamant bar',   levelReq:40,  xpPerBar:75,  defBase:43, atkBase:3, rngPen:-3, magPen:-5, weaponAtk:42},
   {id:'rune',      name:'Cobalt',      barItem:'rune_bar',      barName:'Cobalt bar',      levelReq:50,  xpPerBar:100, defBase:50, atkBase:3, rngPen:-3, magPen:-5, weaponAtk:50},
-  {id:'sunsteel', name:'Sunsteel', barItem:'orikalkum_bar', barName:'Sunsteel bar', levelReq:60,  xpPerBar:130, defBase:57, atkBase:4, rngPen:-4, magPen:-6, weaponAtk:57},
-  {id:'duskiron', name:'Duskiron', barItem:'necronium_bar', barName:'Duskiron bar', levelReq:70,  xpPerBar:160, defBase:64, atkBase:5, rngPen:-4, magPen:-7, weaponAtk:63},
+  {id:'orikalkum',name:'Sunsteel', barItem:'orikalkum_bar', barName:'Sunsteel bar', levelReq:60,  xpPerBar:130, defBase:57, atkBase:4, rngPen:-4, magPen:-6, weaponAtk:57},
+  {id:'necronium',name:'Duskiron', barItem:'necronium_bar', barName:'Duskiron bar', levelReq:70,  xpPerBar:160, defBase:64, atkBase:5, rngPen:-4, magPen:-7, weaponAtk:63},
   {id:'bane',      name:'Blightsteel',      barItem:'bane_bar',      barName:'Blightsteel bar',      levelReq:80,  xpPerBar:200, defBase:71, atkBase:5, rngPen:-5, magPen:-7, weaponAtk:69},
   {id:'elder_rune',name:'Starmetal',barItem:'elder_rune_bar',barName:'Starmetal bar',levelReq:90,  xpPerBar:260, defBase:78, atkBase:6, rngPen:-5, magPen:-8, weaponAtk:75},
   {id:'primal',    name:'Worldcore',    barItem:'primal_bar',    barName:'Worldcore bar',    levelReq:100, xpPerBar:360, defBase:85, atkBase:7, rngPen:-6, magPen:-8, weaponAtk:80},
@@ -2785,8 +2785,8 @@ const TOOLS = {
     {id:'mithril',   name:'Mithril axe',       speedMult:0.80, reqLevel:20,  cost:[{item:'mithril_bar',    name:'Mithril bar',    count:2}]},
     {id:'adamant',   name:'Adamant axe',       speedMult:0.73, reqLevel:30,  cost:[{item:'adamant_bar',    name:'Adamant bar',    count:2}]},
     {id:'rune',      name:'Cobalt axe',          speedMult:0.67, reqLevel:40,  cost:[{item:'rune_bar',       name:'Cobalt bar',       count:2}]},
-    {id:'sunsteel', name:'Sunsteel axe',     speedMult:0.60, reqLevel:60,  cost:[{item:'orikalkum_bar',  name:'Sunsteel bar',  count:2}]},
-    {id:'duskiron', name:'Duskiron axe',     speedMult:0.55, reqLevel:70,  cost:[{item:'necronium_bar',  name:'Duskiron bar',  count:2}]},
+    {id:'orikalkum',name:'Sunsteel axe',     speedMult:0.60, reqLevel:60,  cost:[{item:'orikalkum_bar',  name:'Sunsteel bar',  count:2}]},
+    {id:'necronium',name:'Duskiron axe',     speedMult:0.55, reqLevel:70,  cost:[{item:'necronium_bar',  name:'Duskiron bar',  count:2}]},
     {id:'bane',      name:'Blightsteel axe',          speedMult:0.50, reqLevel:80,  cost:[{item:'bane_bar',       name:'Blightsteel bar',       count:2}]},
     {id:'elder_rune',name:'Starmetal axe',    speedMult:0.45, reqLevel:90,  cost:[{item:'elder_rune_bar', name:'Starmetal bar', count:2}]},
     {id:'primal',    name:'Worldcore axe',        speedMult:0.40, reqLevel:100, cost:[{item:'primal_bar',     name:'Worldcore bar',     count:2}]},
@@ -2800,8 +2800,8 @@ const TOOLS = {
     {id:'mithril',   name:'Mithril pickaxe',   speedMult:0.80, reqLevel:20,  cost:[{item:'mithril_bar',    name:'Mithril bar',    count:2}]},
     {id:'adamant',   name:'Adamant pickaxe',   speedMult:0.73, reqLevel:30,  cost:[{item:'adamant_bar',    name:'Adamant bar',    count:2}]},
     {id:'rune',      name:'Cobalt pickaxe',      speedMult:0.67, reqLevel:40,  cost:[{item:'rune_bar',       name:'Cobalt bar',       count:2}]},
-    {id:'sunsteel', name:'Sunsteel pickaxe', speedMult:0.60, reqLevel:60,  cost:[{item:'orikalkum_bar',  name:'Sunsteel bar',  count:2}]},
-    {id:'duskiron', name:'Duskiron pickaxe', speedMult:0.55, reqLevel:70,  cost:[{item:'necronium_bar',  name:'Duskiron bar',  count:2}]},
+    {id:'orikalkum',name:'Sunsteel pickaxe', speedMult:0.60, reqLevel:60,  cost:[{item:'orikalkum_bar',  name:'Sunsteel bar',  count:2}]},
+    {id:'necronium',name:'Duskiron pickaxe', speedMult:0.55, reqLevel:70,  cost:[{item:'necronium_bar',  name:'Duskiron bar',  count:2}]},
     {id:'bane',      name:'Blightsteel pickaxe',      speedMult:0.50, reqLevel:80,  cost:[{item:'bane_bar',       name:'Blightsteel bar',       count:2}]},
     {id:'elder_rune',name:'Starmetal pickaxe',speedMult:0.45, reqLevel:90,  cost:[{item:'elder_rune_bar', name:'Starmetal bar', count:2}]},
     {id:'primal',    name:'Worldcore pickaxe',    speedMult:0.40, reqLevel:100, cost:[{item:'primal_bar',     name:'Worldcore bar',     count:2}]},
@@ -9808,6 +9808,20 @@ function init(){
   if (state.farming?.seed && _herbRenames[state.farming.seed]) state.farming.seed=_herbRenames[state.farming.seed];
   if (state.farming?.herb && _herbRenames[state.farming.herb]) state.farming.herb=_herbRenames[state.farming.herb];
   if (state.quests?.crystal_city){ state.quests.lost_city=state.quests.crystal_city; delete state.quests.crystal_city; }
+  // Undo a rename bug (a9e0d17) that briefly changed the Orikalkum/Necronium tier IDs
+  // to 'sunsteel'/'duskiron' — move any items or tools created with those IDs back
+  {
+    const _tierFix = { sunsteel:'orikalkum', duskiron:'necronium' };
+    const _fixId = id => { const m = /^(sunsteel|duskiron)(_.+)$/.exec(id || ''); return m ? _tierFix[m[1]] + m[2] : null; };
+    for (const id of Object.keys(state.inventory)){
+      const nw = _fixId(id); if (!nw) continue;
+      state.inventory[nw] = (state.inventory[nw] || 0) + state.inventory[id]; delete state.inventory[id];
+      if (state.itemNames?.[id]){ state.itemNames[nw] = state.itemNames[id]; delete state.itemNames[id]; }
+    }
+    if (state.equipment) for (const slot of Object.keys(state.equipment)){ const nw = _fixId(state.equipment[slot]); if (nw) state.equipment[slot] = nw; }
+    if (state.tools) for (const sk of Object.keys(state.tools)) if (_tierFix[state.tools[sk]]) state.tools[sk] = _tierFix[state.tools[sk]];
+    if (state.current?.actionId){ const m = /^smith_(sunsteel|duskiron)(_.+)$/.exec(state.current.actionId); if (m) state.current.actionId = 'smith_' + _tierFix[m[1]] + m[2]; }
+  }
   // Refresh saved display names from current game data, so renamed items
   // (e.g. Rune → Cobalt) show their new names in existing saves
   {
