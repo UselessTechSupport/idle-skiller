@@ -4078,7 +4078,7 @@ function freshState(){
     quests:         {},  // { questId: true } — completed quests
     autoOpenItems:  false,
     uiCollapsed:    {},  // { sectionId: true } — collapsed UI sections
-    settings:       { theme:'dark', compactMode:false, hideLocked:false, hideUnaffordable:false, logLimit:60, inventorySort:'name' },
+    settings:       { theme:'dark', compactMode:false, hideLocked:false, hideUnaffordable:false, hideOutdated:false, logLimit:60, inventorySort:'name' },
     archaeology:    { artifacts:{}, activePerks:{} },
     slayer:         { points:0, task:null, unlocks:{}, totalTasksDone:0, autoTask:false, autoTaskMasterId:'turael' },
     batch:          { limit:0, done:0 },
@@ -8496,6 +8496,9 @@ function renderSettings(){
   row(playGrp, 'Hide unaffordable', 'Hide actions you don\'t have the materials to make',
     toggleBtn(s.hideUnaffordable, () => { s.hideUnaffordable = !s.hideUnaffordable; renderSettings(); renderActiveSkill(); }));
 
+  row(playGrp, 'Hide outdated tiers', 'Hide gear recipes when you can already make a higher tier of the same piece',
+    toggleBtn(s.hideOutdated, () => { s.hideOutdated = !s.hideOutdated; renderSettings(); renderActiveSkill(); }));
+
   row(playGrp, 'Auto-open items', 'Automatically open clue scrolls and loot bags',
     toggleBtn(state.autoOpenItems, () => { toggleAutoOpen(); renderSettings(); }));
 
@@ -8739,6 +8742,43 @@ function selectSkill(id){
 let inventoryTab = 'all';
 function setInvTab(tab){ inventoryTab = tab; }
 
+// "Outdated tiers": gear recipes in Smithing/Crafting/Fletching/Divination that are the same
+// piece as a higher tier you can already make (e.g. Bronze platebody once you can make Iron).
+// Families are actions whose item IDs differ only by a tier word. Materials, jewellery
+// (each gem has a unique perk) and same-item alternative recipes are never grouped.
+const OUTDATED_SKILLS = new Set(['smithing','crafting','fletching','divination']);
+const _OUTDATED_TIER_RE = new RegExp('(^|_)(' + [
+  'elder_rune','eternal_magic','bronze','iron','steel','mithril','adamant','rune','orikalkum','necronium','bane','primal',
+  'normal','birch','oak','willow','teak','maple','mahogany','yew','magic','elder','eternal',
+  'green','blue','red','black','royal','dragon','superior','phoenix',
+  'leather','kebbit','kyatt','phantom','cloth','splitbark','lunar',
+].join('|') + ')(?=_|$)', 'g');
+const _outdatedFamilies = {};
+function _getOutdatedFamilies(skillId){
+  if (_outdatedFamilies[skillId]) return _outdatedFamilies[skillId];
+  const isGear = id => !!EQUIP_SLOTS[id] || /_arrowheads?$|_brace$|_u$/.test(id);
+  const fams = {};
+  for (const a of ACTIONS[skillId] || []){
+    if (!a.item || !isGear(a.item) || JEWELRY_PERKS[a.item]) continue;
+    const key = a.item.replace(_OUTDATED_TIER_RE, '$1#');
+    (fams[key] = fams[key] || []).push(a);
+  }
+  // un-tiered base items (e.g. 'shortbow') join their tier family ('#_shortbow')
+  for (const key of Object.keys(fams)) if (!key.includes('#') && fams['#_' + key]){ fams['#_' + key].push(...fams[key]); delete fams[key]; }
+  // keep only real tier ladders: 2+ actions making different items
+  const list = Object.values(fams).filter(f => new Set(f.map(a => a.item)).size >= 2);
+  return (_outdatedFamilies[skillId] = list);
+}
+function getOutdatedActionIds(skillId, lvl){
+  const out = new Set();
+  if (!OUTDATED_SKILLS.has(skillId)) return out;
+  for (const fam of _getOutdatedFamilies(skillId)){
+    const best = Math.max(-1, ...fam.filter(a => lvl >= a.levelReq).map(a => a.levelReq));
+    for (const a of fam) if (a.levelReq < best) out.add(a.id);
+  }
+  return out;
+}
+
 function renderActiveSkill(){
   const s = SKILL_BY_ID[viewedSkill];
   if (s.type === 'combat' && !ACTIONS[s.id]) { renderCombatPanel(); return; }
@@ -8862,6 +8902,10 @@ function renderActiveSkill(){
   let visibleActions = hideLocked ? actions.filter(a => lvl >= a.levelReq) : actions;
   if (state.settings?.hideUnaffordable)
     visibleActions = visibleActions.filter(a => !a.ingredients || !canAfford(a));
+  if (state.settings?.hideOutdated){
+    const _outdated = getOutdatedActionIds(s.id, lvl);
+    visibleActions = visibleActions.filter(a => !_outdated.has(a.id) || state.current?.actionId === a.id);
+  }
 
   // Sub-tabs for skills with multiple categories
   const cats = [...new Set(actions.map(a => a.category).filter(Boolean))];
@@ -9672,6 +9716,7 @@ function init(){
   if (state.settings.compactMode == null) state.settings.compactMode = false;
   if (state.settings.hideLocked       == null) state.settings.hideLocked       = false;
   if (state.settings.hideUnaffordable == null) state.settings.hideUnaffordable = false;
+  if (state.settings.hideOutdated     == null) state.settings.hideOutdated     = false;
   if (state.settings.logLimit        == null) state.settings.logLimit        = 60;
   if (state.settings.inventorySort   == null) state.settings.inventorySort   = 'name';
   applySettings();
