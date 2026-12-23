@@ -7369,6 +7369,7 @@ const QUEST_DATA = [
       {type:'skill', id:'thieving', level:85, label:'Thieving 85 (to pickpocket elves)'},
       {type:'item',  id:'crystal_map_fragment', label:'Crystal map fragment (rare drop from pickpocket elves)'},
     ],
+    handIn: [{id:'crystal_map_fragment', count:1}],
     rewards: 'Unlocks the Crystal Agility Course and crystal tool seed drops.',
     completable: true,
   },
@@ -7418,15 +7419,28 @@ function completeQuest(questId){
   log(`✨ Quest complete: ${name}! ${msg}`);
   render();
 }
+// One requirement check shared by the Quests tab, quest-locked actions and finishQuest
+function questReqMet(r){
+  if (r.type === 'skill')  return levelForXp(state.skills[r.id]?.xp || 0) >= r.level;
+  if (r.type === 'combat') return Math.floor((levelForXp(state.skills.melee?.xp||0) + levelForXp(state.skills.ranged?.xp||0) + levelForXp(state.skills.magic?.xp||0)) / 3) >= r.level;
+  if (r.type === 'item')   return (state.inventory[r.id] || 0) >= (r.count || 1);
+  if (r.type === 'quest')  return !!state.quests?.[r.id];
+  return false;
+}
+function questRequirementsMet(questId){
+  const q = QUEST_DATA.find(x => x.id === questId);
+  return !!q && q.requirements.every(questReqMet);
+}
+// Hand-in quests: check every requirement, consume hand-in items, then complete
 function finishQuest(questId){
-  if (questId === 'lost_city'){
-    if (!(state.inventory['crystal_map_fragment'] || 0)) return;
-    const agLv  = levelForXp(state.skills.agility?.xp  || 0);
-    const thLv  = levelForXp(state.skills.thieving?.xp || 0);
-    if (agLv < 70 || thLv < 85) return;
-    completeQuest('lost_city');
-    delete state.inventory['crystal_map_fragment'];
+  const q = QUEST_DATA.find(x => x.id === questId);
+  if (!q || !q.completable || state.quests?.[questId]) return;
+  if (!questRequirementsMet(questId)){ log(`You don't meet every requirement for ${q.name} yet.`); return; }
+  for (const h of q.handIn || []){
+    state.inventory[h.id] -= h.count;
+    if (state.inventory[h.id] <= 0) delete state.inventory[h.id];
   }
+  completeQuest(questId);
 }
 
 /* ---- Collection Log + Achievements ---- */
@@ -7932,19 +7946,7 @@ function renderQuestsTab(){
     card.style.cssText = 'background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;';
     if (done) card.style.borderColor = '#4ade8060';
     // Check requirements
-    const reqResults = q.requirements.map(r => {
-      let met = false;
-      if (r.type === 'skill'){
-        const lv = levelForXp(state.skills[r.id]?.xp || 0);
-        met = lv >= r.level;
-      } else if (r.type === 'combat'){
-        const combatLv = Math.floor((levelForXp(state.skills.melee?.xp||0) + levelForXp(state.skills.ranged?.xp||0) + levelForXp(state.skills.magic?.xp||0)) / 3);
-        met = combatLv >= r.level;
-      } else if (r.type === 'item'){
-        met = (state.inventory[r.id] || 0) > 0;
-      }
-      return {label: r.label, met};
-    });
+    const reqResults = q.requirements.map(r => ({label: r.label, met: questReqMet(r)}));
     const allMet = reqResults.every(r => r.met);
     // Header row
     const hdr = document.createElement('div');
@@ -9011,11 +9013,15 @@ function renderActiveSkill(){
       const reqs = a.skillReqs || [];
       const skillReqsMet = reqs.every(r => levelForXp(state.skills[r.id]?.xp || 0) >= r.lvl);
       const reqText = reqs.map(r => `Lv${r.lvl} ${SKILL_BY_ID[r.id].name}`).join(', ');
-      const questLabel = a.questReq === 'lost_city' ? 'Discovering the Lost City' : a.questReq;
-      if (skillReqsMet){
+      const questLabel = QUEST_NAMES[a.questReq] || a.questReq;
+      const _qDef = QUEST_DATA.find(q => q.id === a.questReq);
+      if (skillReqsMet && _qDef?.completable && questRequirementsMet(a.questReq)){
         btn.disabled = false;
         btn.innerHTML = `<span>${a.name}</span><span class="meta" style="color:#4ade80">All reqs met — Complete quest to unlock</span>`;
-        btn.onclick = () => { completeQuest(a.questReq); };
+        btn.onclick = () => { finishQuest(a.questReq); };
+      } else if (skillReqsMet){
+        btn.disabled = true;
+        btn.innerHTML = `<span>${a.name} 🔒</span><span class="meta">Requires quest: ${questLabel} — see the Quests tab</span>`;
       } else {
         btn.disabled = true;
         btn.innerHTML = `<span>${a.name} 🔒</span><span class="meta">Requires: ${reqText} + Quest: ${questLabel}</span>`;
