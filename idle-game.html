@@ -81,8 +81,11 @@
     background-image:radial-gradient(ellipse at top, #1b3a2a 0%, var(--bg) 60%);
     background-attachment:fixed;
   }
+  /* Snow: one tiled layer, moved with a GPU-composited transform (no per-frame repaint).
+     It is one tile taller than the screen and slides exactly one tile, so the loop is seamless. */
   body.christmas-mode::before{
-    content:''; position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:.55;
+    content:''; position:fixed; left:0; right:0; top:-280px; height:calc(100% + 280px);
+    pointer-events:none; z-index:9999; opacity:.55;
     background-image:
       radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%),
       radial-gradient(2px 2px at 140px 80px, #fff 50%, transparent 51%),
@@ -91,9 +94,10 @@
       radial-gradient(1.5px 1.5px at 260px 40px, #fff 50%, transparent 51%),
       radial-gradient(2px 2px at 60px 240px, #fff 50%, transparent 51%);
     background-size:300px 280px;
+    will-change:transform;
     animation:xmas-snow 22s linear infinite;
   }
-  @keyframes xmas-snow{ from{ background-position:0 0; } to{ background-position:60px 280px; } }
+  @keyframes xmas-snow{ from{ transform:translate3d(0,0,0); } to{ transform:translate3d(0,280px,0); } }
   @media (prefers-reduced-motion: reduce){ body.christmas-mode::before{ animation:none; } }
   /* Light mode targeted overrides for hardcoded colours */
   body.light-mode .action-btn.selected{ background:var(--accent2); border-color:var(--accent); }
@@ -8489,9 +8493,14 @@ function renderShop(){
 }
 
 let questFilter = 'all';
+let _questsTabSig = '';
 function renderQuestsTab(){
   const list = $('questsList');
   if (!list) return;
+  // Rebuilding every quest card each tick is costly; skip when nothing visible has changed
+  const _sig = questFilter + '|' + QUEST_DATA.map(q => (state.quests?.[q.id] ? 'D' : '') + q.requirements.map(r => questReqMet(r) ? 1 : 0).join('')).join(',');
+  if (_sig === _questsTabSig && list.childElementCount) return;
+  _questsTabSig = _sig;
   const filterBtns = $('questFilterBtns');
   if (filterBtns){
     filterBtns.innerHTML = '';
