@@ -17,7 +17,7 @@ if git diff --cached --quiet; then
 else
   git commit -m "Sync www/index.html with latest idle-game.html
 
-Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>"
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
   echo "   Sync commit created."
 fi
 
