@@ -308,18 +308,6 @@
   .tab-btn:hover{border-color:var(--accent); color:var(--text);}
   .tab-btn.active{border-color:var(--accent); background:var(--accent2); color:var(--text);}
 
-  /* Debug panel (commented out — uncomment to restore dev tools)
-  .debug-card{border-color:#c2410c;}
-  .debug-card h2{color:#f97316;}
-  .dbtn{font-size:12px; padding:5px 10px; background:var(--panel2); color:#f97316;
-    border:1px solid #c2410c; border-radius:5px; cursor:pointer;}
-  .dbtn:hover{background:#f9731618;}
-  .debug-row{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;}
-  .debug-sel,.debug-num{background:var(--panel2); color:var(--text);
-    border:1px solid var(--line); border-radius:4px; padding:4px 8px; font-size:13px;}
-  .debug-num{width:64px;}
-  */
-
   /* Offline modal */
   .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.6);
     display:none; align-items:center; justify-content:center; padding:20px; z-index:10;}
@@ -576,30 +564,6 @@
     </div>
   </div>
 </div>
-
-<!-- Debug panel (commented out — uncomment to restore dev tools)
-<div id="debugPanel" style="display:none; padding:0 14px 14px; max-width:1100px; margin:0 auto;">
-  <div class="card debug-card">
-    <h2>🐛 Debug Tools</h2>
-    <div class="debug-row">
-      <button class="dbtn" onclick="debugGive('mining',100)">+100 all ores</button>
-      <button class="dbtn" onclick="debugGive('woodcutting',100)">+100 all logs</button>
-      <button class="dbtn" onclick="debugGive('fishing',100)">+100 all fish</button>
-      <button class="dbtn" onclick="debugGive('mining',1000)">+1000 all ores</button>
-      <button class="dbtn" onclick="debugGive('smithing',10)">+10 all bars</button>
-      <button class="dbtn" onclick="state.inventory['dg_tokens']=(state.inventory['dg_tokens']||0)+500;state.itemNames['dg_tokens']='Dungeoneering tokens';render()">+500 DG tokens</button>
-      <button class="dbtn" onclick="debugGive('smithing',100)">+100 all bars</button>
-      <button class="dbtn" onclick="debugClearInv()">Clear inventory</button>
-    </div>
-    <div class="debug-row">
-      <span style="font-size:13px;color:var(--dim);">Set skill level:</span>
-      <select class="debug-sel" id="debugSkillSel"></select>
-      <input class="debug-num" id="debugLevelIn" type="number" min="1" max="120" value="50">
-      <button class="dbtn" onclick="debugSetLevel()">Set</button>
-    </div>
-  </div>
-</div>
--->
 
 <!-- Fire spirit QTE — centered overlay -->
 <div id="fireSpiritToast" class="fire-spirit-overlay">
@@ -8563,19 +8527,6 @@ function renderSettings(){
   wikiBtn.textContent = '📚 Open Wiki';
   wikiBtn.onclick = () => window.open('https://github.com/UselessTechSupport/idle-skiller/wiki', '_blank');
   row(resGrp, 'Wiki', 'Full guide — skills, bosses, quests, and more', wikiBtn);
-
-  // Debug group commented out — uncomment to restore dev tools
-  // const dbgGrp = group('Debug');
-  // const dbgBtn = document.createElement('button');
-  // dbgBtn.className = 'mini';
-  // dbgBtn.style.cssText = 'color:#f97316;border-color:#c2410c;';
-  // dbgBtn.textContent = '🐛 Open Debug Tools';
-  // dbgBtn.onclick = () => {
-  //   closeSettings();
-  //   const p = $('debugPanel');
-  //   p.style.display = p.style.display === 'none' ? 'block' : 'none';
-  // };
-  // row(dbgGrp, 'Debug', 'Toggle the debug tools panel', dbgBtn);
 }
 
 function buyLegacyUpgrade(id){
@@ -9911,32 +9862,6 @@ $('rollPkBtn').onclick = () => {
   render();
 };
 
-/* ---------- DEBUG TOOLS (commented out — uncomment to restore) ----------
-function debugGive(skillId, n){
-  (ACTIONS[skillId] || []).forEach(a => {
-    if (!a.item) return;
-    state.inventory[a.item] = (state.inventory[a.item] || 0) + n;
-    state.itemNames[a.item] = a.itemName;
-  });
-  log(`Debug: +${n}× all ${skillId} items.`);
-  render();
-}
-function debugClearInv(){
-  state.inventory = {}; state.itemNames = {};
-  log('Debug: inventory cleared.');
-  render();
-}
-function debugSetLevel(){
-  const skillId = $('debugSkillSel').value;
-  const lvl     = Math.min(120, Math.max(1, parseInt($('debugLevelIn').value) || 1));
-  state.skills[skillId].xp = XP_TABLE[lvl] || 0;
-  log(`Debug: ${SKILL_BY_ID[skillId].name} → level ${lvl}.`);
-  render();
-}
-$('debugSkillSel').innerHTML = SKILL_ROADMAP.map(
-  s => `<option value="${s.id}">${s.name}</option>`
-).join('');
-*/
 // save when leaving / backgrounding (important on mobile)
 window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => {
