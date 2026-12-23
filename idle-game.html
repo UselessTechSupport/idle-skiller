@@ -341,7 +341,8 @@
      No idle animations — just a one-off hop when gear changes. */
   .avatar-stage{ position:relative; width:180px; height:174px; margin:0 auto 8px; contain:strict; }
   .avatar-svg{ width:150px; height:181px; display:block; margin:0 auto; }
-  .avatar-pet{ position:absolute; right:2px; bottom:8px; width:42px; height:42px; border-radius:50%;
+  .avatar-pet .pet-svg{ width:44px; height:44px; display:block; }
+  .avatar-pet{ position:absolute; right:0; bottom:6px; width:50px; height:50px; border-radius:50%;
     background:radial-gradient(circle at 50% 35%, var(--panel2), var(--panel)); border:1px solid var(--line);
     display:flex; align-items:center; justify-content:center; font-size:24px; line-height:1; }
   .avatar-stage.hop .avatar-svg{ animation:av-hop .45s ease-out 1; }
@@ -356,6 +357,14 @@
   .update-sec ul{ margin:0; padding-left:18px; }
   .update-sec li{ font-size:12.5px; line-height:1.5; color:var(--text); }
   .update-sec li b{ color:var(--text); }
+
+  /* Collapsible inventory categories */
+  .inv-cat-tools{ display:flex; gap:6px; justify-content:flex-end; margin-bottom:4px; }
+  .inv-cat-toggle{ cursor:pointer; user-select:none; display:flex; align-items:center; gap:4px; }
+  .inv-cat-toggle:hover{ color:var(--accent); }
+  .inv-caret{ display:inline-block; width:12px; transition:transform .15s; }
+  .inv-cat-toggle.collapsed .inv-caret{ transform:rotate(-90deg); }
+  .inv-cat-count{ margin-left:auto; font-weight:normal; opacity:.6; font-size:11px; }
 
   /* Cartomancy */
   .card-grid{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
@@ -8289,6 +8298,70 @@ function avatarSvg(eq){
   s += layer('neck') + layer('head') + layer('offhand') + layer('weapon') + layer('ammo', 'front') + layer('ring');
   return s + '</svg>';
 }
+// ---- pet sprites (48×48), one hand-designed drawing per pet ----
+const _pe = (x, y, r = 1.7) => _c(x, y, r, '#1a1a1a') + _c(x + r * 0.35, y - r * 0.35, r * 0.38, '#fff');
+const _ps = (w = 15) => `<ellipse cx="24" cy="44.5" rx="${w}" ry="2.2" fill="#000" opacity="0.22"/>`;
+const _st = col => `stroke="${_avShade(col, -0.45)}" stroke-width="0.8"`;
+const _sp = (x, y, col = '#fff', r = 0.9) => _p(`M${x} ${y - r * 2} L${x + r * 0.6} ${y - r * 0.6} L${x + r * 2} ${y} L${x + r * 0.6} ${y + r * 0.6} L${x} ${y + r * 2} L${x - r * 0.6} ${y + r * 0.6} L${x - r * 2} ${y} L${x - r * 0.6} ${y - r * 0.6}Z`, col);
+function _bird(body, belly, beak, extra = ''){
+  return _ps(11) + _p('M12 30 Q10 18 22 16 Q34 15 36 26 Q36 36 24 38 Q14 38 12 30Z', body, _st(body)) + _p('M16 30 Q18 36 26 36 Q32 35 33 29 Q26 33 16 30Z', belly)
+    + _p('M33 22 L41 24 L33 26Z', beak) + _p('M14 28 Q8 30 6 36 Q12 34 16 32Z', _avShade(body, -0.2)) + _line(21, 38, 20, 43, '#c98a3a', 1.2) + _line(27, 38, 28, 43, '#c98a3a', 1.2) + _pe(29, 21) + extra;
+}
+function _sprite(col, extra = ''){ // floating spirit body
+  return `<ellipse cx="24" cy="44" rx="9" ry="1.8" fill="${col}" opacity="0.35"/>` + _p('M14 26 Q14 12 24 12 Q34 12 34 26 Q34 36 30 38 L28 34 L26 38 L24 34 L22 38 L20 34 L18 38 Q14 36 14 26Z', col, _st(col) + ' filter="url(#petGlow)"') + _pe(20, 25) + _pe(28, 25) + extra;
+}
+const PET_DRAW = {
+  // ---- skilling pets ----
+  pet_beaver: () => _ps() + _p('M36 30 Q46 30 44 38 Q40 40 34 36Z', '#5b3a1f', _st('#5b3a1f')) + _p('M38 32 l4 4 M40 31 l3 4', 'none', 'stroke="#3a2412" stroke-width="0.6"') + _c(22, 30, 12, '#8b5a2b', _st('#8b5a2b')) + _c(14, 22, 7, '#8b5a2b', _st('#8b5a2b')) + _c(10, 17, 2, '#6b4421') + _c(17, 16, 2, '#6b4421') + _r(10.5, 25, 3.6, 4, '#fff', 0.6, 'stroke="#ccc" stroke-width="0.4"') + _c(9, 22, 1.4, '#2b1a0f') + _pe(12, 20, 1.4) + _pe(17, 20, 1.4),
+  pet_rock_golem: () => _ps(14) + _p('M12 40 Q8 26 16 16 Q24 10 32 16 Q40 26 36 40Z', '#8d9299', _st('#8d9299')) + _p('M10 26 Q4 30 7 38 L12 36Z M38 26 Q44 30 41 38 L36 36Z', '#7e858d', _st('#7e858d')) + _p('M18 18 L22 22 M30 30 L34 26 M16 32 l3 -2', 'none', 'stroke="#5e6369" stroke-width="0.8"') + _c(20, 24, 2, '#ffb74d', ' filter="url(#petGlow)"') + _c(28, 24, 2, '#ffb74d', ' filter="url(#petGlow)"') + _c(30, 12, 2.5, '#6a8f2a'),
+  pet_tiny_kraken: () => _ps(13) + [10, 15, 20, 25, 30, 35].map((x, i) => _p(`M${x + 2} 28 Q${x - 1} 36 ${x + (i % 2 ? 3 : -1)} 42`, 'none', 'stroke="#7b3fa0" stroke-width="3" stroke-linecap="round"')).join('') + _p('M10 28 Q10 8 24 8 Q38 8 38 28Z', '#9c4dcc', _st('#9c4dcc')) + _c(16, 14, 1.6, '#c58af0') + _c(30, 18, 1.2, '#c58af0') + _pe(19, 22, 2) + _pe(29, 22, 2),
+  pet_herb_sprite: () => _sprite('#66bb6a', _p('M24 12 Q22 5 17 4 Q20 9 24 12Z M24 12 Q27 4 33 5 Q29 10 24 12Z', '#2e7d32') + _p('M21 30 Q24 32 27 30', 'none', 'stroke="#1b5e20" stroke-width="0.9" stroke-linecap="round"')),
+  pet_gecko: () => _ps(15) + _p('M8 30 Q4 26 2 30', 'none', 'stroke="#7cb342" stroke-width="3" stroke-linecap="round"') + _p('M8 32 Q16 22 30 26 Q42 28 44 32 Q40 36 30 36 Q16 38 8 32Z', '#8bc34a', _st('#8bc34a')) + [14, 20, 26].map(x => _c(x, 30, 1.3, '#558b2f')).join('') + _p('M14 36 l-3 5 M22 37 l-1 5 M30 36 l2 5 M37 35 l3 5', 'none', 'stroke="#7cb342" stroke-width="1.8" stroke-linecap="round"') + _pe(38, 29, 1.6),
+  pet_wisp: () => _p('M24 6 Q34 16 32 28 Q30 38 24 38 Q18 38 16 28 Q14 18 24 6Z', '#80deea', _st('#80deea') + ' filter="url(#petGlow)"') + _p('M24 16 Q29 22 28 30 Q26 34 24 34 Q22 34 20 30 Q19 22 24 16Z', '#e0f7fa') + _pe(21, 27, 1.4) + _pe(27, 27, 1.4) + _sp(10, 14, '#b2ebf2') + _sp(38, 20, '#b2ebf2', 0.7) + _sp(36, 40, '#b2ebf2', 0.6),
+  pet_crafting_imp: () => _ps(11) + _p('M16 20 L13 11 L20 17Z M32 20 L35 11 L28 17Z', '#7a1f1f') + _c(24, 26, 10, '#e57373', _st('#e57373')) + _r(16, 34, 16, 8, '#e57373', 3, _st('#e57373')) + _r(15, 33, 18, 4, '#6d4c41', 1.5) + _line(34, 30, 40, 22, '#8d6e63', 1.6) + _r(37.5, 18, 6, 4, '#9e9e9e', 1) + _pe(20, 25, 1.6) + _pe(28, 25, 1.6) + _p('M21 30 Q24 32 27 30', 'none', 'stroke="#7a1f1f" stroke-width="0.9"'),
+  pet_robin: () => _bird('#8d6e63', '#e64a19', '#f9a825'),
+  pet_forge_sprite: () => _r(14, 36, 20, 6, '#5d5d66', 1.5, _st('#5d5d66')) + _r(10, 33, 28, 4, '#6e6e78', 1, _st('#6e6e78')) + _p('M24 6 Q34 14 32 24 Q31 32 24 32 Q17 32 16 24 Q14 14 24 6Z', '#ff7043', _st('#ff7043') + ' filter="url(#petGlow)"') + _p('M24 14 Q29 19 28 25 Q26 29 24 29 Q22 29 20 25 Q19 19 24 14Z', '#ffcc80') + _pe(21, 23, 1.4) + _pe(27, 23, 1.4) + _line(33, 26, 39, 20, '#795548', 1.6) + _r(36, 16, 7, 4, '#9e9e9e', 1),
+  pet_chef_mouse: () => _ps(13) + _p('M36 36 Q44 34 44 28', 'none', 'stroke="#f48fb1" stroke-width="1.5" stroke-linecap="round"') + _p('M10 38 Q10 26 24 26 Q38 26 38 38Z', '#bdbdbd', _st('#bdbdbd')) + _c(14, 24, 4.5, '#bdbdbd', _st('#bdbdbd')) + _c(14, 24, 2.4, '#f8bbd0') + _c(24, 28, 8, '#bdbdbd', _st('#bdbdbd')) + _r(18, 14, 12, 8, '#fafafa', 2, 'stroke="#ccc" stroke-width="0.6"') + _c(20, 13, 3, '#fafafa') + _c(24, 11, 3.4, '#fafafa') + _c(28, 13, 3, '#fafafa') + _pe(21, 28, 1.3) + _pe(27, 28, 1.3) + _c(24, 32, 1.3, '#f06292'),
+  pet_fire_sprite: () => _p('M24 4 Q30 12 34 14 Q38 24 34 32 Q30 40 24 40 Q16 40 13 32 Q10 22 16 16 Q16 22 20 22 Q18 12 24 4Z', '#ef5350', _st('#ef5350') + ' filter="url(#petGlow)"') + _p('M24 16 Q30 22 29 30 Q27 36 24 36 Q20 36 19 30 Q19 22 24 16Z', '#ffca28') + _pe(21, 28, 1.4) + _pe(27, 28, 1.4) + _p('M22 32 Q24 33.5 26 32', 'none', 'stroke="#bf360c" stroke-width="0.8"'),
+  pet_rune_sprite: () => `<ellipse cx="24" cy="44" rx="8" ry="1.6" fill="#7e57c2" opacity="0.4"/>` + _p('M24 4 L36 16 L32 36 L16 36 L12 16Z', '#9575cd', _st('#9575cd') + ' filter="url(#petGlow)"') + _p('M24 4 L28 16 L24 36 L20 16Z', '#b39ddb', 'opacity="0.8"') + _p('M20 22 L24 18 L28 22 M24 18 L24 30', 'none', 'stroke="#ede7f6" stroke-width="1.2"') + _pe(19, 26, 1.3) + _pe(29, 26, 1.3) + _sp(38, 8, '#d1c4e9', 0.7),
+  pet_chisel_gnome: () => _ps(11) + _p('M14 42 Q14 30 24 30 Q34 30 34 42Z', '#3949ab', _st('#3949ab')) + _c(24, 24, 7, '#f1c9a5') + _p('M17 24 Q24 40 31 24 Q28 30 24 30 Q20 30 17 24Z', '#eeeeee', 'stroke="#ccc" stroke-width="0.5"') + _p('M16 21 L24 4 L32 21Z', '#d32f2f', _st('#d32f2f')) + _c(24, 25, 1.6, '#e8a080') + _pe(21, 22, 1.2) + _pe(27, 22, 1.2) + _line(34, 38, 40, 30, '#8d6e63', 1.8) + _p('M39 28 L42 31 L44 26Z', '#b0bec5'),
+  pet_herb_frog: () => _ps(15) + _p('M8 40 Q6 28 16 24 Q24 20 32 24 Q42 28 40 40Z', '#66bb6a', _st('#66bb6a')) + _c(16, 22, 5, '#66bb6a', _st('#66bb6a')) + _c(32, 22, 5, '#66bb6a', _st('#66bb6a')) + _pe(16, 21.5, 2.2) + _pe(32, 21.5, 2.2) + _p('M16 33 Q24 37 32 33', 'none', 'stroke="#1b5e20" stroke-width="1" stroke-linecap="round"') + _p('M20 16 Q24 6 30 8 Q28 14 20 16Z', '#2e7d32') + _p('M6 40 l-3 2 M42 40 l3 2', 'none', 'stroke="#43a047" stroke-width="2" stroke-linecap="round"'),
+  pet_tiny_warrior: () => _ps(11) + _r(18, 32, 5, 10, '#6d4c41', 2) + _r(25, 32, 5, 10, '#6d4c41', 2) + _r(16, 22, 16, 13, '#b0bec5', 3, _st('#b0bec5')) + _c(24, 16, 7, '#cfd8dc', _st('#cfd8dc')) + _r(19, 15, 10, 2, '#263238', 0.8) + _p('M24 9 Q30 4 34 7 Q28 7 25 10Z', '#d32f2f') + _line(36, 34, 36, 14, '#eceff1', 2) + _r(33, 32, 6, 2, '#8d6e63', 0.8) + _p('M8 22 L16 22 L16 32 Q12 37 8 32Z', '#1976d2', _st('#1976d2')) + _c(12, 27, 1.5, '#ffd54f'),
+  pet_shield_crab: () => _ps(16) + _p('M6 34 l-4 -4 M8 38 l-5 1 M42 34 l4 -4 M40 38 l5 1', 'none', 'stroke="#e53935" stroke-width="1.8" stroke-linecap="round"') + _p('M10 20 Q6 14 10 10 L14 14Z M38 20 Q42 14 38 10 L34 14Z', '#e53935', _st('#e53935')) + _p('M10 26 Q10 18 24 18 Q38 18 38 26 L38 34 Q24 44 10 34Z', '#78909c', _st('#78909c')) + _p('M24 20 L24 40 M12 28 L36 28', 'none', 'stroke="#cfd8dc" stroke-width="1.4"') + _c(24, 28, 2.4, '#ffd54f') + _pe(19, 16, 1.4) + _pe(29, 16, 1.4),
+  pet_blood_sprite: () => `<ellipse cx="24" cy="44" rx="8" ry="1.6" fill="#b71c1c" opacity="0.35"/>` + _p('M24 4 Q36 20 36 28 Q36 40 24 40 Q12 40 12 28 Q12 20 24 4Z', '#e53935', _st('#e53935') + ' filter="url(#petGlow)"') + _p('M18 22 Q19 16 22 13', 'none', 'stroke="#ffcdd2" stroke-width="1.6" stroke-linecap="round"') + _pe(20, 28, 1.6) + _pe(28, 28, 1.6) + _p('M21 33 Q24 35 27 33', 'none', 'stroke="#7f0000" stroke-width="0.9"'),
+  pet_golden_eagle: () => _ps(15) + _p('M24 24 Q10 10 2 16 Q8 20 12 26Z M24 24 Q38 10 46 16 Q40 20 36 26Z', '#b8860b', _st('#b8860b')) + _p('M16 28 Q16 18 24 16 Q32 18 32 28 Q32 38 24 40 Q16 38 16 28Z', '#d4a017', _st('#d4a017')) + _c(24, 16, 6, '#f5f0dc', _st('#f5f0dc')) + _p('M28 16 L34 18 L29 21Z', '#ffb300') + _pe(25, 15, 1.3) + _line(21, 40, 20, 44, '#ffb300', 1.3) + _line(27, 40, 28, 44, '#ffb300', 1.3),
+  pet_magic_owl: () => _ps(12) + _p('M12 40 Q10 20 24 18 Q38 20 36 40Z', '#5c6bc0', _st('#5c6bc0')) + _p('M16 40 Q16 28 24 28 Q32 28 32 40Z', '#9fa8da') + _c(18.5, 24, 5, '#fff') + _c(29.5, 24, 5, '#fff') + _pe(18.5, 24, 2.4) + _pe(29.5, 24, 2.4) + _p('M22.5 27 L24 30 L25.5 27Z', '#ffb300') + _p('M12 20 L24 2 L36 20Z', '#283593', _st('#283593')) + _sp(24, 12, '#ffd54f', 0.9),
+  pet_divine_lamb: () => `<ellipse cx="24" cy="8" rx="8" ry="2.4" fill="none" stroke="#ffd54f" stroke-width="1.6" filter="url(#petGlow)"/>` + _ps(14) + _r(14, 34, 3.5, 9, '#424242', 1.5) + _r(30, 34, 3.5, 9, '#424242', 1.5) + [14, 20, 26, 32, 18, 24, 30].map((x, i) => _c(x, i < 4 ? 28 : 22, 6, '#fafafa', 'stroke="#ddd" stroke-width="0.5"')).join('') + _c(13, 20, 5.5, '#ffe0d0', 'stroke="#d7b8a8" stroke-width="0.5"') + _pe(11.5, 19.5, 1.2) + _pe(15, 19.5, 1.2) + _c(13, 23, 0.9, '#c48b7b'),
+  pet_mini_familiar: () => `<ellipse cx="24" cy="44" rx="9" ry="1.8" fill="#26a69a" opacity="0.35"/>` + _p('M12 32 Q10 18 18 14 L16 6 L22 12 Q24 11 26 12 L32 6 L30 14 Q38 18 36 32 Q36 40 24 40 Q12 40 12 32Z', '#4db6ac', _st('#4db6ac') + ' filter="url(#petGlow)"') + _p('M17 30 Q24 36 31 30 Q29 37 24 37 Q19 37 17 30Z', '#b2dfdb') + _pe(19, 24, 1.6) + _pe(29, 24, 1.6) + _c(24, 29, 1.1, '#00695c') + _p('M34 36 Q42 34 40 26', 'none', 'stroke="#80cbc4" stroke-width="2.4" stroke-linecap="round" opacity="0.8"'),
+  pet_nimble_cat: () => _ps(13) + _p('M34 38 Q44 36 42 24', 'none', 'stroke="#fb8c00" stroke-width="3" stroke-linecap="round"') + _p('M12 42 Q10 28 24 28 Q36 28 36 42Z', '#ffa726', _st('#ffa726')) + _p('M14 20 L13 9 L20 15Z M34 20 L35 9 L28 15Z', '#ffa726', _st('#ffa726')) + _c(24, 21, 10, '#ffa726', _st('#ffa726')) + _p('M18 16 l2 3 M30 16 l-2 3 M24 13 l0 3', 'none', 'stroke="#e65100" stroke-width="1"') + _pe(20, 21, 1.6) + _pe(28, 21, 1.6) + _p('M23 25 L25 25 L24 26.5Z', '#f06292') + _p('M15 24 l-6 -1 M15 26 l-6 1 M33 24 l6 -1 M33 26 l6 1', 'none', 'stroke="#fff" stroke-width="0.5"'),
+  pet_raccoon: () => _ps(14) + _p('M34 36 Q46 34 44 22', 'none', 'stroke="#9e9e9e" stroke-width="4.5" stroke-linecap="round"') + [26, 30, 34].map(y => _line(41, y, 46, y - 1, '#424242', 1.4)).join('') + _p('M10 42 Q8 28 22 28 Q36 28 34 42Z', '#9e9e9e', _st('#9e9e9e')) + _p('M12 18 L12 10 L18 15Z M32 18 L32 10 L26 15Z', '#9e9e9e', _st('#9e9e9e')) + _c(22, 21, 10, '#bdbdbd', _st('#bdbdbd')) + _p('M12 20 Q22 14 32 20 Q30 25 22 23 Q14 25 12 20Z', '#212121') + _pe(17, 20.5, 1.5) + _pe(27, 20.5, 1.5) + _c(22, 26, 1.4, '#212121'),
+  pet_imp: () => _ps(11) + _p('M16 24 Q4 14 4 30 Q10 26 16 30Z M32 24 Q44 14 44 30 Q38 26 32 30Z', '#4a148c', _st('#4a148c')) + _p('M17 16 L14 6 L21 13Z M31 16 L34 6 L27 13Z', '#212121') + _c(24, 22, 9, '#c62828', _st('#c62828')) + _r(17, 30, 14, 11, '#c62828', 4, _st('#c62828')) + _p('M30 38 Q38 42 36 34 L38 33', 'none', 'stroke="#c62828" stroke-width="1.6"') + _pe(20.5, 21, 1.6) + _pe(27.5, 21, 1.6) + _p('M20 26 L22 28 L24 26 L26 28 L28 26', 'none', 'stroke="#fff" stroke-width="0.8"'),
+  pet_dungeon_rat: () => _ps(14) + _p('M34 38 Q44 40 46 32', 'none', 'stroke="#f48fb1" stroke-width="1.6" stroke-linecap="round"') + _p('M10 40 Q10 26 24 26 Q38 26 38 40Z', '#8d8d8d', _st('#8d8d8d')) + _c(13, 22, 4.2, '#8d8d8d', _st('#8d8d8d')) + _c(13, 22, 2.2, '#f8bbd0') + _p('M14 30 Q20 18 32 24 Q24 30 14 30Z', '#9e9e9e') + _c(9, 30, 1.4, '#f06292') + _pe(15, 28, 1.3) + _p('M12 21 Q20 10 30 18 L12 21Z', '#fbc02d', _st('#fbc02d')) + _c(19, 15, 2.4, '#fff9c4', ' filter="url(#petGlow)"'),
+  pet_dig_sprite: () => _sprite('#c8a165', _r(30, 26, 2, 12, '#795548', 1, 'transform="rotate(-30 31 32)"') + _p('M36 20 L40 22 L38 28 L33 26Z', '#9e9e9e', 'transform="rotate(-30 36 24)"') + `<ellipse cx="24" cy="14" rx="13" ry="2.6" fill="#d7c08a" stroke="#8d7a4a" stroke-width="0.7"/>` + _p('M15 14 Q15 4 24 4 Q33 4 33 14Z', '#e6d3a0', 'stroke="#8d7a4a" stroke-width="0.7"') + _r(15, 11.5, 18, 2.4, '#8d6e63', 1) + _c(24, 31, 1.2, '#795548')),
+  pet_paper_crane: () => _ps(12) + _p('M4 22 L22 28 L30 14 Z', '#fafafa', 'stroke="#bdbdbd" stroke-width="0.6"') + _p('M44 20 L26 28 L22 28 L30 14Z', '#eeeeee', 'stroke="#bdbdbd" stroke-width="0.6"') + _p('M14 32 L24 26 L36 32 L26 38Z', '#f5f5f5', 'stroke="#bdbdbd" stroke-width="0.6"') + _p('M34 32 L40 18 L42 19 L37 33Z', '#e0e0e0', 'stroke="#bdbdbd" stroke-width="0.6"') + _p('M40 18 L44 21 L41 21Z', '#e53935'),
+  pet_crimson_finch: () => _bird('#c62828', '#ef9a9a', '#5d4037', _p('M18 16 Q22 10 28 14', 'none', 'stroke="#8e0000" stroke-width="1.4"')),
+  pet_blue_jay: () => _bird('#1e88e5', '#eceff1', '#37474f', _p('M22 16 L20 6 L27 14Z', '#1565c0') + _p('M26 26 Q32 28 34 24', 'none', 'stroke="#263238" stroke-width="1.2"')),
+  pet_green_parrot: () => _ps(11) + _p('M18 38 Q12 44 14 47 M24 38 Q22 46 26 47', 'none', 'stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round"') + _p('M14 30 Q12 16 24 14 Q36 14 34 30 Q32 40 24 40 Q16 40 14 30Z', '#43a047', _st('#43a047')) + _p('M14 26 Q8 30 10 38 Q14 34 16 32Z', '#1e88e5') + _c(24, 14, 6, '#e53935') + _p('M28 16 Q36 16 34 24 Q31 20 28 21Z', '#fff59d', _st('#fff59d')) + _pe(26, 17, 1.4),
+  // ---- boss and special pets ----
+  pet_baby_mole: () => _ps(15) + _p('M8 40 Q6 24 24 24 Q42 24 40 40Z', '#3e2723', _st('#3e2723')) + _c(24, 28, 9, '#4e342e', _st('#4e342e')) + _c(24, 32, 2.6, '#f48fb1') + _c(20.5, 27, 0.9, '#000') + _c(27.5, 27, 0.9, '#000') + _p('M10 40 l-3 -2 l-1 3 l-2 -1 M38 40 l3 -2 l1 3 l2 -1', 'none', 'stroke="#ffccbc" stroke-width="1.3" stroke-linecap="round"') + _p('M13 34 Q8 36 6 40 L12 40Z M35 34 Q40 36 42 40 L36 40Z', '#ffab91'),
+  pet_void_wyrm: () => _ps(15) + _p('M8 40 Q4 30 14 30 Q26 30 22 22 Q18 14 28 10', 'none', 'stroke="#4a148c" stroke-width="7" stroke-linecap="round"') + _p('M8 40 Q4 30 14 30 Q26 30 22 22 Q18 14 28 10', 'none', 'stroke="#7b1fa2" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 3"') + _p('M26 6 Q38 4 40 12 Q38 18 28 16Z', '#4a148c', _st('#4a148c')) + _p('M28 7 L26 1 L31 6Z M34 6 L35 0 L37 7Z', '#ce93d8') + _c(34, 10, 1.6, '#e040fb', ' filter="url(#petGlow)"') + _p('M38 14 L44 12 M38 15 L43 17', 'none', 'stroke="#e040fb" stroke-width="0.8"'),
+  pet_deep_spawn: () => _ps(15) + _line(32, 14, 38, 4, '#26a69a', 1) + _c(38, 4, 2.4, '#b2ff59', ' filter="url(#petGlow)"') + _p('M6 26 Q6 12 24 12 Q40 12 42 26 Q40 38 24 38 Q8 38 6 26Z', '#00695c', _st('#00695c')) + _p('M7 22 L1 16 L1 34 L7 28Z', '#004d40') + _p('M24 30 Q34 34 40 28 L38 32 L36 30 L34 33 L32 30 L30 33 L28 30 L26 33Z', '#e0f2f1') + _pe(30, 21, 2.4) + _c(16, 20, 1.2, '#4db6ac') + _c(18, 28, 0.9, '#4db6ac'),
+  pet_lich_familiar: () => `<ellipse cx="24" cy="44" rx="8" ry="1.8" fill="#7c4dff" opacity="0.4"/>` + _p('M18 40 Q20 34 24 36 Q28 34 30 40 Q26 44 24 40 Q22 44 18 40Z', '#b388ff', 'filter="url(#petGlow)"') + _p('M12 22 Q12 8 24 8 Q36 8 36 22 Q36 28 32 30 L32 34 L16 34 L16 30 Q12 28 12 22Z', '#eceff1', _st('#eceff1')) + _c(19, 21, 3.4, '#4a148c') + _c(29, 21, 3.4, '#4a148c') + _c(19, 21, 1.3, '#e040fb', ' filter="url(#petGlow)"') + _c(29, 21, 1.3, '#e040fb', ' filter="url(#petGlow)"') + _p('M22 27 L24 25 L26 27Z', '#455a64') + [18, 22, 26, 30].map(x => _line(x, 30, x, 34, '#90a4ae', 0.8)).join('') + _p('M14 10 L16 3 L20 8 L24 2 L28 8 L32 3 L34 10Z', '#ffd54f', _st('#ffd54f')),
+  pet_solar_hawk: () => _c(24, 18, 13, '#ffca28', 'opacity="0.35" filter="url(#petGlow)"') + _ps(14) + _p('M24 24 Q12 8 4 12 Q10 18 14 26Z M24 24 Q36 8 44 12 Q38 18 34 26Z', '#ef6c00', _st('#ef6c00')) + _p('M17 28 Q17 18 24 16 Q31 18 31 28 Q31 38 24 40 Q17 38 17 28Z', '#ffa726', _st('#ffa726')) + _c(24, 16, 5.5, '#ffb74d', _st('#ffb74d')) + _p('M28 16 L33 18 L28.5 20Z', '#5d4037') + _pe(25, 15, 1.3) + _p('M20 36 L24 44 L28 36Z', '#ef6c00'),
+  pet_war_pup: () => _ps(14) + _p('M34 34 Q42 30 40 22', 'none', 'stroke="#a1887f" stroke-width="3" stroke-linecap="round"') + _p('M10 42 Q8 28 24 28 Q38 28 36 42Z', '#a1887f', _st('#a1887f')) + _p('M12 16 Q8 26 13 28 L16 18Z M36 16 Q40 26 35 28 L32 18Z', '#6d4c41') + _c(24, 21, 10, '#bcaaa4', _st('#bcaaa4')) + _p('M17 14 Q24 8 31 14 L31 17 L17 17Z', '#78909c', _st('#78909c')) + _pe(20, 21, 1.6) + _pe(28, 21, 1.6) + _c(24, 26, 1.8, '#3e2723') + _r(15, 29, 18, 3.4, '#b71c1c', 1.5) + [18, 24, 30].map(x => _p(`M${x - 1.5} 29 L${x} 26 L${x + 1.5} 29Z`, '#cfd8dc')).join(''),
+  pet_void_spawn: () => `<ellipse cx="24" cy="44" rx="11" ry="2" fill="#311b92" opacity="0.4"/>` + _p('M8 40 Q4 24 14 18 Q24 10 34 18 Q44 24 40 40 Q36 36 32 41 Q28 36 24 41 Q20 36 16 41 Q12 36 8 40Z', '#1a1035', _st('#4527a0') + ' filter="url(#petGlow)"') + _sp(14, 30, '#b39ddb', 0.6) + _sp(34, 32, '#b39ddb', 0.5) + _sp(30, 22, '#fff', 0.4) + _pe(17, 25, 1.4) + _pe(24, 22, 2) + _pe(31, 26, 1.4) + _c(24, 30, 1, '#7c4dff'),
+  pet_void_herald: () => [10, 16, 22, 28, 34].map((x, i) => _p(`M${x + 2} 30 Q${x - 2 + i} 38 ${x + 3} 44`, 'none', 'stroke="#6a1b9a" stroke-width="2" stroke-linecap="round"')).join('') + _c(24, 22, 14, '#4a148c', _st('#4a148c') + ' filter="url(#petGlow)"') + _p('M12 22 Q24 10 36 22 Q24 34 12 22Z', '#f3e5f5') + _c(24, 22, 6, '#00bfa5') + _c(24, 22, 3, '#000') + _c(25.5, 20.5, 1.3, '#fff'),
+  pet_phoenix_chick: () => _ps(11) + _p('M18 10 Q20 2 24 8 Q26 0 30 8 Q32 4 32 12Z', '#ff5722', 'filter="url(#petGlow)"') + _c(25, 28, 12, '#ffb300', _st('#ffb300')) + _p('M14 30 Q8 30 8 36 Q14 34 16 34Z', '#ff7043') + _c(25, 20, 1, '#fff') + _p('M33 24 L38 26 L33 28Z', '#e64a19') + _pe(29, 23, 1.5) + _line(22, 39, 21, 44, '#e64a19', 1.3) + _line(28, 39, 29, 44, '#e64a19', 1.3) + _sp(40, 14, '#ffcc80', 0.6),
+  pet_fragment_sprite: () => `<ellipse cx="24" cy="44" rx="8" ry="1.6" fill="#00bcd4" opacity="0.35"/>` + _p('M24 2 L36 16 L30 38 L18 38 L12 16Z', '#4dd0e1', _st('#4dd0e1') + ' filter="url(#petGlow)"') + _p('M24 2 L30 16 L24 38 L18 16Z', '#f48fb1', 'opacity="0.55"') + _p('M12 16 L36 16', 'none', 'stroke="#e0f7fa" stroke-width="0.8"') + _pe(20, 24, 1.4) + _pe(28, 24, 1.4) + _p('M22 29 Q24 31 26 29', 'none', 'stroke="#006064" stroke-width="0.8"') + _sp(8, 8, '#e0f7fa', 0.7) + _sp(40, 30, '#fce4ec', 0.6),
+  pet_snowling: () => _ps(12) + _c(24, 34, 10, '#fafafa', 'stroke="#cfd8dc" stroke-width="0.8"') + _c(24, 18, 7.5, '#fafafa', 'stroke="#cfd8dc" stroke-width="0.8"') + _r(15, 23.5, 18, 4, '#d32f2f', 2) + _r(28, 24, 4, 9, '#d32f2f', 1.5) + _p('M24 18 L31 19.5 L24 21Z', '#fb8c00') + _pe(21, 16, 1.2) + _pe(27, 16, 1.2) + _c(24, 31, 1, '#37474f') + _c(24, 36, 1, '#37474f') + _r(17, 8, 14, 3, '#263238', 1) + _r(19.5, 2, 9, 7, '#263238', 1) + _p('M14 30 L6 24 M34 30 L42 24', 'none', 'stroke="#6d4c41" stroke-width="1.4" stroke-linecap="round"'),
+};
+function petSvg(id){
+  const draw = PET_DRAW[id]; if (!draw) return '';
+  return `<svg class="pet-svg" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${(PETS.find(p => p.id === id) || {}).name || 'Pet'}">`
+    + `<defs><filter id="petGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
+    + draw() + '</svg>';
+}
+
 let _avatarSig = '';
 function renderAvatar(){
   const el = $('avatarPanel'); if (!el) return;
@@ -8300,7 +8373,7 @@ function renderAvatar(){
   const pet = eq.pet ? PETS.find(p => p.id === eq.pet) : null;
   const hop = el.childElementCount > 0; // hop on gear changes, not on first draw
   el.innerHTML = `<div class="avatar-stage${hop ? ' hop' : ''}">${avatarSvg(eq)}` +
-    (pet ? `<div class="avatar-pet" data-tipid="${pet.id}" title="${pet.name}"><span>${pet.icon}</span></div>` : '') + `</div>`;
+    (pet ? `<div class="avatar-pet" data-tipid="${pet.id}" title="${pet.name}">${petSvg(pet.id) || `<span>${pet.icon}</span>`}</div>` : '') + `</div>`;
 }
 
 /* ---------- WHAT'S NEW ---------- */
@@ -8313,7 +8386,7 @@ const GAME_UPDATE = {
   sections: [
     { title: '🧍 New: your character avatar', items: [
       'Your character now appears on the <b>Status</b> tab, wearing whatever you equip. Every helmet, armour piece, weapon, cape, amulet, ring and ammo type has its own look — and higher tiers get fancier, from plain bronze to glowing Worldcore.',
-      'Your <b>pet</b> keeps you company beside your character.',
+      'Your <b>pet</b> keeps you company beside your character — every pet now has its own hand-drawn look, from the Chisel Gnome to the Snowling.',
       'Prefer a cleaner panel? Turn it off in <b>Settings → Show character avatar</b>.',
     ]},
     { title: '🎄 Christmas', items: [
@@ -8346,6 +8419,7 @@ const GAME_UPDATE = {
     ]},
     { title: '✨ Changes', items: [
       'New setting: <b>Hide outdated tiers</b> (Settings → Gameplay) hides gear recipes you have already outgrown.',
+      '<b>Collapsible inventory categories</b> — click a category header to fold it away (Collapse all / Expand all too). Your choices are remembered.',
       '<b>Boss pets reworked</b> so every pet is unique: Lich Familiar (Undying), Void Wyrm (+25% coins) and Void Herald (double clue chance).',
       '<b>T99/T100 tool charms</b> can now be bought in the Legacy Exchange — the top axes and pickaxes are finally unlockable.',
       'Metals renamed: Rune → <b>Cobalt</b>, Orikalkum → <b>Sunsteel</b>, Necronium → <b>Duskiron</b>, Bane → <b>Blightsteel</b>, Elder rune → <b>Starmetal</b>, Primal → <b>Worldcore</b>. Your items are unchanged.',
@@ -10478,6 +10552,16 @@ function getItemCat(id){
   return 'Other';
 }
 
+function toggleInvCat(cat){
+  if (!state.uiCollapsed) state.uiCollapsed = {};
+  state.uiCollapsed['inv:' + cat] = !state.uiCollapsed['inv:' + cat];
+  renderItemsPanel();
+}
+function setAllInvCats(collapsed){
+  if (!state.uiCollapsed) state.uiCollapsed = {};
+  for (const k of Object.keys(state.inventory)) if ((state.inventory[k] || 0) > 0) state.uiCollapsed['inv:' + getItemCat(k)] = collapsed;
+  renderItemsPanel();
+}
 function renderItemsPanel(){
   const el = $('invPanel');
   if (!el) return;
@@ -10499,14 +10583,20 @@ function renderItemsPanel(){
     return (state.itemNames[a]||a).localeCompare(state.itemNames[b]||b);
   });
 
-  let html = '';
+  // Collapsible categories (remembered in state.uiCollapsed as 'inv:<category>')
+  const _catCount = {};
+  for (const k of keys){ const c = getItemCat(k); _catCount[c] = (_catCount[c] || 0) + 1; }
+  const _isCollapsed = c => !!state.uiCollapsed?.['inv:' + c];
+  let html = `<div class="inv-cat-tools"><button class="mini" onclick="setAllInvCats(true)">Collapse all</button><button class="mini" onclick="setAllInvCats(false)">Expand all</button></div>`;
   let lastCat = null;
   for (const k of keys){
     const cat     = getItemCat(k);
     if (cat !== lastCat){
       lastCat = cat;
-      html += `<div class="inv-cat-hdr">${cat}</div>`;
+      const _col = _isCollapsed(cat);
+      html += `<div class="inv-cat-hdr inv-cat-toggle${_col ? ' collapsed' : ''}" data-cat="${cat}" onclick="toggleInvCat(this.dataset.cat)" role="button" aria-expanded="${!_col}"><span class="inv-caret">▾</span>${cat}<span class="inv-cat-count">${_catCount[cat]}</span></div>`;
     }
+    if (_isCollapsed(cat)) continue; // collapsed: skip drawing its items
     const qty     = state.inventory[k];
     const name    = state.itemNames[k] || k;
     const isEquip   = !!EQUIP_SLOTS[k];
