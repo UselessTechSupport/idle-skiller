@@ -336,6 +336,17 @@
   .tab-btn:hover{border-color:var(--accent); color:var(--text);}
   .tab-btn.active{border-color:var(--accent); background:var(--accent2); color:var(--text);}
 
+  /* Avatar (paper doll) — animations use transforms only, so they stay cheap */
+  .avatar-stage{ position:relative; width:180px; margin:0 auto 8px; }
+  .avatar-svg{ width:150px; height:auto; display:block; margin:0 auto; animation:av-bob 3.2s ease-in-out infinite; will-change:transform; }
+  @keyframes av-bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-2px); } }
+  .avatar-pet{ position:absolute; right:2px; bottom:8px; width:42px; height:42px; border-radius:50%;
+    background:radial-gradient(circle at 50% 35%, var(--panel2), var(--panel)); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:24px; line-height:1;
+    animation:av-pet 1.7s ease-in-out infinite; will-change:transform; }
+  @keyframes av-pet{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce){ .avatar-svg, .avatar-pet{ animation:none; } }
+
   /* What's new (update notes) */
   #updateOverlay{ z-index:1100; }
   .update-sec{ margin-bottom:12px; }
@@ -530,6 +541,7 @@
         <span class="chev">▼</span>
       </div>
       <div id="sec-body-equip" class="sec-body">
+        <div id="avatarPanel"></div>
         <div id="equipPanel"></div>
       </div>
     </div>
@@ -8011,14 +8023,294 @@ function renderTutorial(){
     </div>`;
 }
 
+/* ---------- AVATAR ---------- */
+// A layered vector "paper doll" that shows your equipped gear and pet.
+// Every item maps to a shape (arch) + material colour (col) + detail level (lvl, 0-4) + accent.
+// avatarSpec() must give every item a different look within its slot (checked by the test suite).
+const AV_METAL = { bronze:'#b5713a', iron:'#7e858d', steel:'#c5ccd3', mithril:'#6c78c9', adamant:'#3e8e5a', rune:'#1f5fd0',
+  orikalkum:'#e0a526', necronium:'#5e4b70', bane:'#7a9a2a', elder_rune:'#b9c7ff', primal:'#d6472b',
+  dragon:'#b3261e', superior:'#2a2a30', gold:'#e6b422', silver:'#d8dde3', tungsten:'#9aa3ad' };
+const AV_METAL_LVL = { bronze:0, iron:0, steel:1, mithril:1, adamant:2, rune:2, orikalkum:3, necronium:3, bane:3, elder_rune:4, primal:4, dragon:3, superior:4 };
+const AV_WOOD = { normal:'#a5784a', birch:'#e3d6b8', oak:'#c09a5b', willow:'#cdbb7c', teak:'#8a5a33', maple:'#d9822b', mahogany:'#7a2f22',
+  yew:'#4f3a24', magic:'#3aa6a0', elder:'#7b5aa6', eternal:'#e3c35a' };
+const AV_WOOD_TIP = { normal:'#f2f2f2', birch:'#9fd3ff', oak:'#ffb300', willow:'#7ed957', teak:'#ff7043', maple:'#e53935', mahogany:'#ad1457',
+  yew:'#7e57c2', magic:'#26c6da', elder:'#d500f9', eternal:'#ffd54f' };
+const AV_WOOD_LVL = { normal:0, birch:0, oak:0, willow:1, teak:1, maple:1, mahogany:2, yew:2, magic:3, elder:3, eternal:4 };
+const AV_GEM = { sapphire:'#2f5fd8', emerald:'#2fa65a', ruby:'#d23a4a', diamond:'#eaf4ff', dragonstone:'#a34ad8', onyx:'#26262b', hydrix:'#2fd8c8', gold:'#e6b422', tungsten:'#9aa3ad' };
+const AV_HIDE = { green:'#3c8d3c', blue:'#2f5fae', red:'#b8322f', black:'#2b2b2b', royal:'#6b3fa8' };
+const AV_RUNE = { air:'#dff1ff', water:'#3a8ee6', earth:'#8a6a3a', fire:'#ff6a2a', mind:'#e09a30', cosmic:'#f2e05a', chaos:'#c43bd6',
+  nature:'#3fbf4f', law:'#9fb8ff', death:'#3a3a3a', blood:'#b0102a', soul:'#9b6bff' };
+const AV_CAPE = { woodcutting:['#3f7a32','#a5784a'], mining:['#5b5f66','#d9a441'], fishing:['#2f6fae','#bfe3ff'], farming:['#6a8f2a','#f2d16b'],
+  hunter:['#7a5a33','#3f7a32'], divination:['#3aa6a0','#e8f8ff'], crafting:['#8a4a8a','#e6b422'], fletching:['#4a7a3a','#e0c070'],
+  smithing:['#7a2f22','#ff8a3a'], cooking:['#e8e8e8','#d23a4a'], firemaking:['#d6472b','#f2d16b'], runecrafting:['#2f2f6a','#9b6bff'],
+  construction:['#a5784a','#5b3a1f'], herblore:['#2f7a4a','#bfe36b'], melee:['#9a1f1f','#c5ccd3'], defence:['#3a4a6a','#c5ccd3'],
+  constitution:['#c2185b','#ffffff'], ranged:['#2f5a2f','#d9c38a'], magic:['#2a3fa8','#e6b422'], prayer:['#f0f0f0','#e6b422'],
+  summoning:['#1f6a6a','#9fffef'], agility:['#1f4a8a','#ffffff'], thieving:['#3a2a4a','#9a8aa8'], slayer:['#1a1a1a','#b3261e'],
+  dungeoneering:['#4a3a2a','#9fd0ff'], archaeology:['#b5895a','#5b3a1f'], cartomancy:['#5a1f6a','#f2d16b'] };
+
+function _avShade(hex, amt){
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = c => Math.max(0, Math.min(255, Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt)));
+  return '#' + [f(r), f(g), f(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const _avTierOf = (id, table) => Object.keys(table).sort((a, b) => b.length - a.length).find(t => id.startsWith(t + '_'));
+
+// Item → look. Unique items are listed explicitly; families are derived from their IDs.
+const AV_UNIQUE = {
+  // head
+  void_drake_head:{arch:'drakehead', col:'#4a2a6a', lvl:3}, leather_cowl:{arch:'cowl', col:'#8b5a2b', lvl:0}, kebbit_cowl:{arch:'cowl', col:'#a8865a', lvl:1, acc:'stripes'},
+  cloth_hat:{arch:'wizard', col:'#2f5fae', lvl:0}, splitbark_helm:{arch:'barkhelm', col:'#6b4a2a', lvl:1}, lunar_helm:{arch:'lunarhelm', col:'#2a2f6a', lvl:3},
+  prospector_helm:{arch:'minerhelm', col:'#d9a441', lvl:1}, warlord_helm:{arch:'warhelm', col:'#7a1f1f', lvl:4}, santa_hat:{arch:'santa', col:'#d32f2f', lvl:1},
+  krampus_horns:{arch:'horns', col:'#3a2a1f', lvl:3}, goblin_crown:{arch:'crown', col:'#7a9a2a', lvl:2},
+  red_party_hat:{arch:'paperhat', col:'#e53935', lvl:0}, blue_party_hat:{arch:'paperhat', col:'#1e88e5', lvl:0}, green_party_hat:{arch:'paperhat', col:'#43a047', lvl:0},
+  yellow_party_hat:{arch:'paperhat', col:'#fdd835', lvl:0}, purple_party_hat:{arch:'paperhat', col:'#8e24aa', lvl:0},
+  white_party_hat:{arch:'paperhat', col:'#fafafa', lvl:2, acc:'snow'}, golden_party_hat:{arch:'paperhat', col:'#e6b422', lvl:4},
+  // body
+  ancient_platebody:{arch:'plate', col:'#5a4a1f', lvl:4, acc:'ancient'}, warlord_chestplate:{arch:'plate', col:'#7a1f1f', lvl:4, acc:'warlord'},
+  leather_body:{arch:'jacket', col:'#8b5a2b', lvl:0}, kebbit_body:{arch:'furbody', col:'#a8865a', lvl:1, acc:'stripes'}, kyatt_body:{arch:'furbody', col:'#d9a441', lvl:2, acc:'spots'},
+  phantom_body:{arch:'furbody', col:'#7b8aa8', lvl:3, acc:'ghost'}, apex_phantom_body:{arch:'furbody', col:'#4a5a8a', lvl:4, acc:'ghost'},
+  cloth_robe_top:{arch:'robetop', col:'#2f5fae', lvl:0}, splitbark_top:{arch:'barktop', col:'#6b4a2a', lvl:1}, lunar_torso:{arch:'robetop', col:'#2a2f6a', lvl:3, acc:'moon'},
+  // legs
+  leather_chaps:{arch:'chaps', col:'#8b5a2b', lvl:0}, kebbit_chaps:{arch:'chaps', col:'#a8865a', lvl:1, acc:'stripes'}, kyatt_chaps:{arch:'chaps', col:'#d9a441', lvl:2, acc:'spots'},
+  phantom_chaps:{arch:'chaps', col:'#7b8aa8', lvl:3, acc:'ghost'}, cloth_robe_bottom:{arch:'skirt', col:'#2f5fae', lvl:0}, splitbark_bottom:{arch:'barklegs', col:'#6b4a2a', lvl:1},
+  lunar_legs:{arch:'skirt', col:'#2a2f6a', lvl:3, acc:'moon'},
+  // gloves
+  leather_gloves:{arch:'gloves', col:'#8b5a2b', lvl:0}, leather_vambraces:{arch:'vambs', col:'#8b5a2b', lvl:0}, kebbit_vambraces:{arch:'vambs', col:'#a8865a', lvl:1, acc:'stripes'},
+  kyatt_vambraces:{arch:'vambs', col:'#d9a441', lvl:2, acc:'spots'}, phantom_vambraces:{arch:'vambs', col:'#7b8aa8', lvl:3, acc:'ghost'}, ice_gloves:{arch:'gloves', col:'#bfe9ff', lvl:2, acc:'ice'},
+  // feet
+  leather_boots:{arch:'softboots', col:'#8b5a2b', lvl:0}, boots_of_ash:{arch:'softboots', col:'#2b2b2b', lvl:3, acc:'ember'},
+  // weapons
+  abyssal_whip:{arch:'whip', col:'#3a1f5a', lvl:3}, celestial_sword:{arch:'greatsword', col:'#f2d16b', lvl:4, acc:'holy'}, jaguar_tooth:{arch:'dagger', col:'#f2ead0', lvl:1},
+  makeshift_spear:{arch:'spear', col:'#a5784a', lvl:0}, bone_maul:{arch:'maul', col:'#e8e0c8', lvl:1}, vampiric_edge:{arch:'saber', col:'#8a1020', lvl:3},
+  swamp_lizard:{arch:'lizard', col:'#5a8a3a', lvl:0}, orange_salamander:{arch:'lizard', col:'#e8772a', lvl:1}, red_salamander:{arch:'lizard', col:'#c62828', lvl:2}, black_salamander:{arch:'lizard', col:'#2b2b2b', lvl:3},
+  phantom_claw:{arch:'claw', col:'#7b8aa8', lvl:3}, phoenix_bow:{arch:'longbow', col:'#ff7a1a', lvl:4, acc:'flame'}, goblin_sword:{arch:'crudesword', col:'#6f7f3a', lvl:1},
+  stormwing_staff:{arch:'staff', col:'#7fb8e6', lvl:4, acc:'wings'}, venomous_staff:{arch:'staff', col:'#3a9a3a', lvl:4, acc:'venom'}, tremor_wand:{arch:'wand', col:'#8a6a3a', lvl:4, acc:'rock'},
+  venomous_scythe:{arch:'scythe', col:'#3a9a3a', lvl:4}, sovereign_wand:{arch:'wand', col:'#e6b422', lvl:4, acc:'crown'},
+  superior_crossbow:{arch:'crossbow', col:AV_METAL.superior, lvl:4}, dragon_crossbow:{arch:'crossbow', col:AV_METAL.dragon, lvl:3}, elder_crossbow:{arch:'crossbow', col:AV_WOOD.elder, lvl:3},
+  teak_crossbow:{arch:'crossbow', col:AV_WOOD.teak, lvl:1}, mahogany_crossbow:{arch:'crossbow', col:AV_WOOD.mahogany, lvl:2},
+  // capes
+  phantom_hunters_cape:{arch:'cape', col:'#4a5a8a', lvl:3, acc:'ghost'}, max_cape:{arch:'cape', col:'#b3261e', lvl:4, acc:'max'}, comp_cape:{arch:'cape', col:'#e6b422', lvl:4, acc:'comp'},
+  // ammo
+  chinchompa:{arch:'chin', col:'#9e9e9e', lvl:0}, red_chinchompa:{arch:'chin', col:'#d84315', lvl:1}, black_chinchompa:{arch:'chin', col:'#2b2b2b', lvl:2},
+  dragon_arrow:{arch:'quiver', col:AV_METAL.dragon, lvl:3},
+};
+// Rings and amulets: [band/chain colour, gem colour, pendant shape]
+const AV_JEWEL = {
+  berserker_ring:['#7e858d','#d23a4a'], ring_of_kinship:['#e6b422','#2fd8c8'], ring_of_haste:['#d8dde3','#fdd835'], ring_of_endurance:['#b5713a','#3e8e5a'],
+  gold_ring:['#e6b422','#e6b422'], goblin_ring:['#6f7f3a','#a5d63a'], fang_ring:['#e8e0c8','#f2ead0'], fire_ring:['#b5713a','#ff6a2a'], wyvern_ring:['#5a6a7a','#7fd0ff'],
+  void_ring:['#3a1f5a','#9b6bff'], hound_ring:['#8a1020','#e8e0c8'], tungsten_ring:['#9aa3ad','#5a6070'], alloy_ring:['#c5ccd3','#e0a526'], depth_ring:['#2a3a4a','#2fd8c8'],
+  gatherers_band:['#3f7a32','#f2d16b'], artisan_ring:['#8a4a8a','#e6b422'], masters_ring:['#e6b422','#b3261e'],
+  stone_amulet:['#8d9299','#7e858d','stone'], troll_amulet:['#5a6a4a','#8a9a6a','tooth'], shadow_amulet:['#2b2b2b','#5e4b70','orb'], basilisk_amulet:['#3a6a3a','#d9c34a','eye'],
+  silk_amulet:['#e8e8e8','#f8f8f8','knot'], soul_amulet:['#3a2a5a','#9b6bff','orb'], bone_charm:['#a5784a','#e8e0c8','bone'], gold_amulet:['#e6b422','#e6b422','round'],
+  tungsten_amulet:['#9aa3ad','#5a6070','square'], core_amulet:['#9aa3ad','#ff6a2a','square'], forge_amulet:['#7a2f22','#ff8a3a','square'],
+  harbinger_amulet:['#2b2b2b','#b3261e','star'], astral_sigil:['#e6b422','#cfe0ff','star'], herald_amulet:['#3a1f5a','#2fd8c8','star'], amulet_of_skill:['#e6b422','#3aa6a0','round'],
+  spirit_catcher:['#7b8aa8','#ff6a2a','orb'], combat_pendant:['#9a1f1f','#c5ccd3','shield'], adventurers_amulet:['#a5784a','#3e8e5a','compass'],
+};
+
+function avatarSpec(id, slot){
+  if (!id) return null;
+  if (AV_UNIQUE[id]) return AV_UNIQUE[id];
+  if (AV_JEWEL[id]){ const j = AV_JEWEL[id]; return {arch: slot === 'ring' ? 'ring' : 'amulet', col:j[1], band:j[0], shape:j[2] || 'round', lvl:1}; }
+  const gem = Object.keys(AV_GEM).find(g => id === g + '_ring' || id === g + '_amulet');
+  if (gem) return {arch: slot === 'ring' ? 'ring' : 'amulet', col:AV_GEM[gem], band:'#e6b422', shape:'round', lvl:1 + ['sapphire','emerald','ruby','diamond','dragonstone','onyx','hydrix'].indexOf(gem) % 4};
+  if (slot === 'cape' && id.endsWith('_cape')){ const sk = id.replace('_cape', ''); const c = AV_CAPE[sk]; if (c) return {arch:'cape', col:c[0], trim:c[1], emblem:SKILL_ICON[sk] || '', lvl:2}; }
+  if (slot === 'ammo' && id.endsWith('_rune')){ const r = id.replace('_rune', ''); return {arch:'runeorb', col:AV_RUNE[r] || '#ccc', lvl:1, acc:r}; }
+  const metal = _avTierOf(id, AV_METAL_LVL);
+  if (metal){
+    const piece = id.slice(metal.length + 1);
+    const arch = {helm:'helm', platebody:'plate', platelegs:'platelegs', gloves:'gauntlets', boots:'boots', shield:'shield', lightsword:'lightsword',
+                  broadsword:'broadsword', '2h_sword':'greatsword', crossbow:'crossbow', arrow:'quiver'}[piece];
+    if (arch) return {arch, col:AV_METAL[metal], lvl:AV_METAL_LVL[metal], acc:metal};
+  }
+  const wood = id === 'shortbow' || id === 'longbow' ? 'normal' : _avTierOf(id, AV_WOOD_LVL);
+  if (wood){
+    const piece = id === 'shortbow' || id === 'longbow' ? id : id.slice(wood.length + 1);
+    const arch = {shortbow:'shortbow', longbow:'longbow', wand:'wand', staff:'staff'}[piece];
+    if (arch) return {arch, col:AV_WOOD[wood], lvl:AV_WOOD_LVL[wood], acc:wood, tip:AV_WOOD_TIP[wood]};
+  }
+  const hide = Object.keys(AV_HIDE).find(h => id.startsWith(h + '_dhide_'));
+  if (hide){
+    const piece = id.slice(hide.length + 7);
+    return {arch:{body:'hidebody', chaps:'chaps', vambs:'vambs'}[piece], col:AV_HIDE[hide], lvl:['green','blue','red','black','royal'].indexOf(hide), acc:'scales'};
+  }
+  return {arch:'unknown', col:'#888', lvl:0};
+}
+
+// ---- drawing ----
+const _p = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const _r = (x, y, w, h, fill, rx = 1.5, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
+const _c = (x, y, r, fill, extra = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
+const _line = (x1, y1, x2, y2, col, w = 1) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+const _glow = s => s.lvl >= 4 ? ' filter="url(#avGlow)"' : '';
+const _out = s => `stroke="${_avShade(s.col, -0.45)}" stroke-width="0.8"`;
+function _pattern(s, x, y, w, h){
+  const d = _avShade(s.col, -0.35), l = _avShade(s.col, 0.45); let o = '';
+  if (s.acc === 'stripes') for (let i = 0; i < 4; i++) o += _line(x + 2 + i * w / 4, y + 2, x + i * w / 4, y + h - 2, d, 1.4);
+  if (s.acc === 'spots') for (let i = 0; i < 6; i++) o += _c(x + 4 + (i * 7) % (w - 6), y + 4 + (i * 11) % (h - 6), 1.6, d);
+  if (s.acc === 'scales') for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o += _p(`M${x + 3 + j * w / 3} ${y + 5 + i * h / 3} q3 3 6 0`, 'none', `stroke="${l}" stroke-width="0.8"`);
+  if (s.acc === 'ghost') o += _r(x, y, w, h, '#cfe0ff', 2, 'opacity="0.18"');
+  if (s.acc === 'moon') o += _p(`M${x + w / 2 + 3} ${y + 8} a5 5 0 1 0 0.1 9 a4 4 0 1 1 -0.1 -9z`, '#f2e6a0');
+  if (s.acc === 'ember') o += _c(x + w / 2, y + h - 2, 2, '#ff6a2a', 'opacity="0.9"');
+  if (s.acc === 'ice') o += _p(`M${x + 2} ${y + 2} l2 3 l2 -3`, 'none', `stroke="#fff" stroke-width="0.8"`);
+  return o;
+}
+function _detail(s, x, y, w, h){
+  // tier detail: 1 trim, 2 rivets, 3 spikes/emblem, 4 glow sparkles
+  const l = _avShade(s.col, 0.5), d = _avShade(s.col, -0.4); let o = '';
+  if (s.lvl >= 1) o += _r(x + 1, y + 1, w - 2, 1.4, l, 0.7, 'opacity="0.8"');
+  if (s.lvl >= 2) o += _c(x + 3, y + h - 3, 0.9, d) + _c(x + w - 3, y + h - 3, 0.9, d);
+  if (s.lvl >= 3) o += _p(`M${x + w / 2 - 3} ${y + h / 2} l3 -3 l3 3 l-3 3z`, l);
+  if (s.lvl >= 4) o += _c(x + 2, y + 2, 0.8, '#fff') + _c(x + w - 2, y + h / 2, 0.7, '#fff');
+  return o;
+}
+const AV_DRAW = {
+  // ---- back layer ----
+  cape: s => { const t = s.trim || _avShade(s.col, 0.4);
+    let o = _p('M40 52 L80 52 L94 132 Q60 140 26 132 Z', s.col, `${_out(s)}${_glow(s)}`) + _p('M26 132 Q60 140 94 132 L92.5 127 Q60 135 27.5 127Z', t);
+    if (s.acc === 'max') o += _p('M40 70 L80 70 L82 84 L38 84Z', '#2a3fa8') + _p('M38 92 L82 92 L83 104 L37 104Z', '#e6b422');
+    if (s.acc === 'comp') o += _c(60, 96, 9, '#fff6c0', 'opacity="0.6"') + _p('M60 88 l3 6 6 1 -5 4 1 6 -5 -3 -5 3 1 -6 -5 -4 6 -1z', '#fff');
+    if (s.acc === 'ghost') o += _p('M44 60 Q60 70 76 60 L80 120 Q60 126 40 120Z', '#cfe0ff', 'opacity="0.2"');
+    return o; },
+  capecollar: s => { const t = s.trim || _avShade(s.col, 0.4);
+    let o = _p('M38 51 Q60 44 82 51 L80 56 Q60 50 40 56Z', s.col, _out(s)) + _p('M38 51 Q60 44 82 51 L81.5 52.6 Q60 46 38.5 52.6Z', t);
+    if (s.acc === 'max') o += _c(45, 55, 3.4, '#2a3fa8', ' stroke="#e6b422" stroke-width="1"');
+    else if (s.acc === 'comp') o += _c(45, 55, 3.4, '#fff6c0', ' stroke="#e6b422" stroke-width="1" filter="url(#avGlow)"');
+    else o += _c(45, 55, 3.6, t, ` stroke="${_avShade(s.col, -0.4)}" stroke-width="0.6"`) + (s.emblem ? `<text x="45" y="57.2" font-size="5" text-anchor="middle">${s.emblem}</text>` : '');
+    return o; },
+  quiver: s => _r(80, 40, 8, 40, '#6b4a2a', 2, `transform="rotate(14 84 60)"`) + [0, 1, 2].map(i => _p(`M${82 + i * 2.5} ${38 - i} l1.5 -5 l1.5 5z`, s.col, `transform="rotate(14 84 60)"${_glow(s)}`)).join('') + (s.lvl >= 2 ? _c(84, 46, 1.2, _avShade(s.col, 0.5)) : ''),
+  // ---- legs ----
+  platelegs: s => _r(46, 90, 12, 38, s.col, 2, _out(s)) + _r(62, 90, 12, 38, s.col, 2, _out(s)) + _detail(s, 46, 90, 12, 38) + _detail(s, 62, 90, 12, 38),
+  chaps: s => _r(46, 90, 12, 38, s.col, 3, _out(s)) + _r(62, 90, 12, 38, s.col, 3, _out(s)) + _pattern(s, 46, 90, 12, 38) + _pattern(s, 62, 90, 12, 38) + (s.lvl >= 2 ? _r(45, 90, 30, 4, _avShade(s.col, -0.3), 1) : ''),
+  skirt: s => _p('M44 88 L76 88 L82 126 L38 126Z', s.col, _out(s)) + _r(44, 88, 32, 3, _avShade(s.col, 0.4), 1) + _pattern(s, 44, 92, 32, 30),
+  barklegs: s => _r(46, 90, 12, 38, s.col, 3, _out(s)) + _r(62, 90, 12, 38, s.col, 3, _out(s)) + [0, 1, 2, 3].map(i => _line(48 + i * 7, 94, 50 + i * 7, 124, '#3f7a32', 0.9)).join(''),
+  // ---- feet ----
+  boots: s => _r(44, 124, 16, 12, s.col, 2.5, _out(s)) + _r(60, 124, 16, 12, s.col, 2.5, _out(s)) + (s.lvl >= 1 ? _r(44, 124, 16, 2, _avShade(s.col, 0.5), 1) + _r(60, 124, 16, 2, _avShade(s.col, 0.5), 1) : '') + (s.lvl >= 3 ? _p('M44 130 l-3 2 3 2z M76 130 l3 2 -3 2z', _avShade(s.col, 0.4)) : '') + (s.lvl >= 4 ? _c(52, 131, 1, '#fff') + _c(68, 131, 1, '#fff') : ''),
+  softboots: s => _r(44, 125, 16, 11, s.col, 4, _out(s)) + _r(60, 125, 16, 11, s.col, 4, _out(s)) + _pattern(s, 44, 125, 16, 11) + _pattern(s, 60, 125, 16, 11),
+  // ---- body ----
+  plate: s => { let o = _p('M42 52 Q60 47 78 52 L76 92 Q60 96 44 92Z', s.col, `${_out(s)}${_glow(s)}`) + _p('M36 52 Q42 46 48 52 L46 60 L36 60Z M84 52 Q78 46 72 52 L74 60 L84 60Z', _avShade(s.col, -0.15), _out(s));
+    o += _detail(s, 44, 54, 32, 36);
+    if (s.acc === 'ancient') o += _p('M52 62 L60 56 L68 62 L60 80Z', '#e6b422');
+    if (s.acc === 'warlord') o += _r(46, 70, 28, 5, '#1a1a1a', 1) + _p('M56 58 L64 58 L60 66Z', '#e6b422');
+    if (s.lvl >= 3) o += _p('M36 52 l-4 -4 l6 1z M84 52 l4 -4 l-6 1z', _avShade(s.col, 0.4));
+    return o; },
+  jacket: s => _p('M42 52 Q60 48 78 52 L76 92 L44 92Z', s.col, _out(s)) + _line(60, 54, 60, 90, _avShade(s.col, -0.4), 1) + _r(44, 84, 32, 3, _avShade(s.col, -0.3), 1),
+  furbody: s => _p('M42 52 Q60 48 78 52 L76 92 L44 92Z', s.col, `${_out(s)}${_glow(s)}`) + _r(40, 50, 40, 5, _avShade(s.col, 0.35), 2.5) + _pattern(s, 44, 56, 32, 34) + (s.lvl >= 4 ? _p('M40 50 l-3 -5 l5 2z M80 50 l3 -5 l-5 2z', '#cfe0ff') : ''),
+  hidebody: s => _p('M42 52 Q60 48 78 52 L76 92 L44 92Z', s.col, _out(s)) + _pattern(s, 46, 56, 28, 32) + _r(44, 84, 32, 3, '#5b3a1f', 1) + (s.lvl >= 3 ? _r(36, 52, 10, 7, _avShade(s.col, -0.2), 2) + _r(74, 52, 10, 7, _avShade(s.col, -0.2), 2) : ''),
+  robetop: s => _p('M42 52 Q60 48 78 52 L78 94 L42 94Z', s.col, _out(s)) + _p('M54 52 L60 64 L66 52', 'none', `stroke="${_avShade(s.col, 0.5)}" stroke-width="1.5"`) + _r(42, 82, 36, 4, '#e6b422', 1) + _pattern(s, 44, 56, 32, 24),
+  barktop: s => _p('M42 52 Q60 48 78 52 L76 92 L44 92Z', s.col, _out(s)) + [0, 1, 2].map(i => _line(48 + i * 10, 56, 46 + i * 10, 88, '#3f7a32', 1.2)).join(''),
+  // ---- gloves ----
+  gauntlets: s => _r(33, 82, 12, 13, s.col, 3, `${_out(s)}${_glow(s)}`) + _r(75, 82, 12, 13, s.col, 3, `${_out(s)}${_glow(s)}`) + (s.lvl >= 2 ? _r(33, 82, 12, 2.5, _avShade(s.col, 0.5), 1) + _r(75, 82, 12, 2.5, _avShade(s.col, 0.5), 1) : '') + (s.lvl >= 3 ? _p('M33 86 l-3 1.5 3 1.5z M87 86 l3 1.5 -3 1.5z', _avShade(s.col, 0.4)) : ''),
+  vambs: s => _r(34, 74, 10, 14, s.col, 2, _out(s)) + _r(76, 74, 10, 14, s.col, 2, _out(s)) + _pattern(s, 34, 74, 10, 14) + _pattern(s, 76, 74, 10, 14),
+  gloves: s => _c(39, 93, 6, s.col, _out(s)) + _c(81, 93, 6, s.col, _out(s)) + _pattern(s, 34, 88, 10, 10) + _pattern(s, 76, 88, 10, 10),
+  // ---- neck ----
+  amulet: s => { const sh = s.shape || 'round'; let g = '';
+    if (sh === 'star') g = _p('M60 60 l2 4 4 0.5 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 -0.5z', s.col, ' stroke="#fff" stroke-width="0.4"' + (s.lvl >= 1 ? ' filter="url(#avGlow)"' : ''));
+    else if (sh === 'square') g = _r(56.5, 61, 7, 7, s.col, 1, ` stroke="${s.band}" stroke-width="1"`);
+    else if (sh === 'bone') g = _p('M56 64 h8 M56 64 m0 -1.5 a1.5 1.5 0 1 0 0 3 M64 64 m0 -1.5 a1.5 1.5 0 1 1 0 3', 'none', `stroke="${s.col}" stroke-width="2.2"`);
+    else if (sh === 'tooth') g = _p('M58 61 L62 61 L60 69Z', s.col);
+    else if (sh === 'eye') g = _p('M55 64 Q60 59 65 64 Q60 69 55 64Z', s.col) + _c(60, 64, 1.6, '#1a1a1a');
+    else if (sh === 'knot') g = _c(58, 64, 2.4, 'none', `stroke="${s.col}" stroke-width="1.4"`) + _c(62, 64, 2.4, 'none', `stroke="${s.col}" stroke-width="1.4"`);
+    else if (sh === 'shield') g = _p('M56 60 H64 V65 Q60 70 56 65Z', s.col, ` stroke="${s.band}" stroke-width="0.8"`);
+    else if (sh === 'compass') g = _c(60, 64, 4, s.col, ` stroke="${s.band}" stroke-width="1"`) + _line(60, 61, 60, 67, '#fff', 0.8);
+    else if (sh === 'stone') g = _p('M56 62 L63 61 L65 66 L58 68Z', s.col);
+    else g = _c(60, 64, 3.6, s.col, ` stroke="${s.band}" stroke-width="1"`);
+    return _p('M52 50 Q60 62 68 50', 'none', `stroke="${s.band}" stroke-width="1.1"`) + g; },
+  // ---- head ----
+  helm: s => { let o = _p('M46 34 Q46 18 60 18 Q74 18 74 34 L74 44 L46 44Z', s.col, `${_out(s)}${_glow(s)}`) + _r(50, 32, 20, 3, '#1a1a1a', 1);
+    if (s.lvl >= 1) o += _r(59, 18, 2, 14, _avShade(s.col, 0.5), 1);
+    if (s.lvl >= 2) o += _c(48, 40, 1, _avShade(s.col, -0.4)) + _c(72, 40, 1, _avShade(s.col, -0.4));
+    if (s.lvl >= 3) o += _p('M60 18 Q66 8 74 12 Q66 12 62 19Z', '#b3261e');
+    if (s.lvl >= 4) o += _p('M46 26 l-5 -6 l7 3z M74 26 l5 -6 l-7 3z', _avShade(s.col, 0.5));
+    return o; },
+  cowl: s => _p('M45 38 Q44 18 60 17 Q76 18 75 38 L72 46 Q60 40 48 46Z', s.col, _out(s)) + _p('M50 26 Q60 22 70 26 L70 42 Q60 38 50 42Z', 'none') + _pattern(s, 46, 18, 28, 12),
+  wizard: s => _p('M44 26 L76 26 L70 22 L60 2 L50 22Z', s.col, _out(s)) + _r(42, 24, 36, 4, _avShade(s.col, -0.25), 2) + _c(60, 14, 1.4, '#f2e05a'),
+  barkhelm: s => _p('M46 30 Q46 17 60 17 Q74 17 74 30 L74 34 L46 34Z', s.col, _out(s)) + _line(52, 19, 50, 32, '#3f7a32', 1) + _line(66, 19, 68, 32, '#3f7a32', 1) + _c(60, 18, 2.2, '#3f7a32'),
+  lunarhelm: s => _p('M46 32 Q46 17 60 17 Q74 17 74 32 L74 40 L46 40Z', s.col, `${_out(s)}`) + _p('M62 9 a6 6 0 1 0 0.1 10 a4.5 4.5 0 1 1 -0.1 -10z', '#f2e6a0'),
+  minerhelm: s => _p('M45 30 Q45 17 60 17 Q75 17 75 30Z', s.col, _out(s)) + _r(43, 28, 34, 4, _avShade(s.col, -0.3), 2) + _c(60, 23, 3, '#fff6a0', ' stroke="#555" stroke-width="0.8"') + _p('M60 23 L50 10 L70 10Z', '#fff6a0', 'opacity="0.25"'),
+  warhelm: s => _p('M45 36 Q45 16 60 15 Q75 16 75 36 L75 46 L45 46Z', s.col, `${_out(s)}${_glow(s)}`) + _r(49, 32, 22, 3, '#1a1a1a', 1) + _p('M58 15 L60 3 L62 15Z', '#e6b422') + _p('M45 24 l-6 -8 l8 4z M75 24 l6 -8 l-8 4z', '#1a1a1a'),
+  santa: s => _p('M46 27 Q50 12 64 12 Q74 13 80 28 L76 30 Q72 20 64 20 L74 27Z', s.col, _out(s)) + _r(44, 25, 32, 6, '#fafafa', 3) + _c(80, 29, 3.4, '#fafafa'),
+  paperhat: s => _p('M45 27 L45 19 L50 23 L55 16 L60 22 L65 16 L70 23 L75 19 L75 27Z', s.col, `stroke="${_avShade(s.col, -0.3)}" stroke-width="0.6"${_glow(s)}`) + (s.acc === 'snow' ? _c(55, 21, 0.9, '#bfe9ff') + _c(66, 20, 0.9, '#bfe9ff') : '') + (s.lvl >= 4 ? _c(60, 22, 1.2, '#fff') : ''),
+  horns: s => _p('M47 24 Q38 18 40 6 Q44 14 51 18Z M73 24 Q82 18 80 6 Q76 14 69 18Z', s.col, `stroke="#1a1a1a" stroke-width="0.6"`) + _p('M41 9 l2 2 M79 9 l-2 2', 'none', 'stroke="#e8e0c8" stroke-width="1"'),
+  crown: s => _p('M47 26 L47 17 L52 21 L56 14 L60 20 L64 14 L68 21 L73 17 L73 26Z', s.col, _out(s)) + _c(56, 22, 1.2, '#d23a4a') + _c(64, 22, 1.2, '#2f5fd8'),
+  drakehead: s => _p('M44 40 Q42 16 60 14 Q78 16 76 40 L70 30 Q60 26 50 30Z', s.col, `${_out(s)}`) + _p('M48 18 l-6 -10 l10 7z M72 18 l6 -10 l-10 7z', _avShade(s.col, 0.3)) + _c(52, 28, 1.6, '#9b6bff') + _c(68, 28, 1.6, '#9b6bff'),
+  // ---- weapon (character's right hand, viewer's left) ----
+  lightsword: s => _p('M38 92 L40 92 L40.5 58 L39 54 L37.5 58Z', s.col, `${_out(s)}${_glow(s)}`) + _r(34, 90, 10, 2.5, _avShade(s.col, -0.35), 1) + (s.lvl >= 2 ? _c(39, 91, 1, '#e6b422') : '') + (s.lvl >= 3 ? _line(39, 62, 39, 86, _avShade(s.col, 0.5), 0.6) : ''),
+  broadsword: s => _p('M36.5 92 L41.5 92 L42 52 L39 46 L36 52Z', s.col, `${_out(s)}${_glow(s)}`) + _r(32, 90, 14, 3, _avShade(s.col, -0.35), 1) + (s.lvl >= 2 ? _c(39, 91.5, 1.2, '#e6b422') : '') + (s.lvl >= 3 ? _line(39, 56, 39, 86, _avShade(s.col, 0.5), 0.8) : ''),
+  greatsword: s => { let o = _p('M36 92 L42 92 L43 36 L39 28 L35 36Z', s.col, `${_out(s)}${_glow(s)}`) + _r(30, 90, 18, 3.5, _avShade(s.col, -0.35), 1.2) + _r(37.5, 93, 3, 7, '#5b3a1f', 1);
+    if (s.lvl >= 2) o += _c(31, 91.7, 1.3, '#e6b422') + _c(47, 91.7, 1.3, '#e6b422');
+    if (s.lvl >= 3) o += _line(39, 34, 39, 86, _avShade(s.col, 0.5), 0.9);
+    if (s.acc === 'holy') o += _c(39, 30, 5, '#fff6c0', 'opacity="0.55"');
+    return o; },
+  crudesword: s => _p('M36 92 L42 92 L44 58 L40 50 L35 60Z', s.col, _out(s)) + _r(33, 90, 12, 3, '#5b3a1f', 1) + _p('M43 66 l2 2 l-2 2', 'none', `stroke="${_avShade(s.col, -0.4)}" stroke-width="0.8"`),
+  saber: s => _p('M37 92 L40 92 Q46 70 40 50 Q42 72 37 92Z', s.col, `${_out(s)}`) + _r(33, 90, 11, 3, '#2b2b2b', 1) + _c(38.5, 91.5, 1.2, '#d23a4a'),
+  dagger: s => _p('M37.5 92 L40.5 92 L39 74Z', s.col, _out(s)) + _r(36, 92, 6, 4, '#7a5a33', 1),
+  spear: s => _line(39, 112, 39, 40, s.col, 2.4) + _p('M39 30 L42 42 L36 42Z', '#9aa3ad'),
+  maul: s => _line(39, 104, 39, 52, _avShade(s.col, -0.2), 3) + _r(31, 42, 16, 12, s.col, 4, _out(s)),
+  whip: s => _p('M39 92 Q20 70 34 54 Q44 44 30 36', 'none', `stroke="${s.col}" stroke-width="2.2" stroke-linecap="round"${_glow(s)}`) + _r(36.5, 88, 5, 9, '#2b2b2b', 1.5),
+  scythe: s => _line(39, 116, 39, 30, '#3a2a1f', 2.4) + _p('M39 30 Q20 30 16 46 Q26 36 39 36Z', s.col, `${_out(s)}${_glow(s)}`),
+  claw: s => [0, 1, 2].map(i => _p(`M${34 + i * 3} 88 Q${32 + i * 3} 78 ${36 + i * 3} 72`, 'none', `stroke="${s.col}" stroke-width="1.6" stroke-linecap="round"`)).join('') + _r(33, 86, 12, 6, _avShade(s.col, -0.3), 2),
+  lizard: s => _p('M30 86 Q39 80 48 86 Q42 90 34 90Z', s.col, _out(s)) + _c(46, 85, 0.9, '#1a1a1a') + _p('M30 86 Q24 88 22 82', 'none', `stroke="${s.col}" stroke-width="2"`) + (s.lvl >= 2 ? _p('M36 82 l2 -2 l2 2', 'none', `stroke="${_avShade(s.col, 0.4)}" stroke-width="0.8"`) : ''),
+  shortbow: s => _p('M33 70 Q46 90 33 110', 'none', `stroke="${s.col}" stroke-width="2.6"${_glow(s)}`) + _line(33, 70, 33, 110, '#eee', 0.6) + (s.tip ? _r(38.2, 86, 3.6, 8, s.tip, 1) : '') + (s.lvl >= 2 ? _c(39, 90, 1.2, _avShade(s.col, 0.4)) : '') + (s.lvl >= 3 ? _c(33.5, 71, 1, '#fff') + _c(33.5, 109, 1, '#fff') : ''),
+  longbow: s => _p('M33 52 Q50 90 33 128', 'none', `stroke="${s.col}" stroke-width="2.8"${_glow(s)}`) + _line(33, 52, 33, 128, '#eee', 0.6) + (s.tip ? _r(39.4, 85, 3.6, 10, s.tip, 1) : '') + (s.lvl >= 2 ? _c(41, 90, 1.3, _avShade(s.col, 0.4)) : '') + (s.lvl >= 3 ? _c(33.5, 53, 1.1, '#fff') + _c(33.5, 127, 1.1, '#fff') : '') + (s.acc === 'flame' ? _p('M42 70 q4 6 0 12 q-2 -6 0 -12z M42 98 q4 6 0 12 q-2 -6 0 -12z', '#ffd24a') : ''),
+  crossbow: s => _r(26, 88, 26, 4, '#6b4a2a', 1.5) + _p('M30 80 Q39 86 48 80', 'none', `stroke="${s.col}" stroke-width="3"${_glow(s)}`) + _line(30, 80, 48, 80, '#eee', 0.5) + (s.lvl >= 2 ? _c(39, 84, 1.2, _avShade(s.col, 0.5)) : '') + (s.lvl >= 3 ? _p('M30 80 l-3 -2 M48 80 l3 -2', 'none', `stroke="${_avShade(s.col, 0.4)}" stroke-width="1.2"`) : ''),
+  wand: s => _line(39, 94, 39, 70, s.col, 2.2) + _c(39, 68, s.lvl >= 3 ? 3 : 2.4, s.acc === 'rock' ? '#8a6a3a' : s.acc === 'crown' ? '#9b6bff' : (s.tip || _avShade(s.col, 0.5)), _glow(s)) + (s.acc === 'crown' ? _p('M35.5 66 l1.5 -4 l2 3 l2 -3 l1.5 4z', '#e6b422') : '') + (s.lvl >= 2 && !s.acc ? _r(37.5, 84, 3, 2, '#e6b422', 0.5) : ''),
+  staff: s => _line(39, 118, 39, 46, s.col, 2.6) + _c(39, 43, s.lvl >= 3 ? 4.2 : 3.4, s.acc === 'venom' ? '#7fff5a' : s.acc === 'wings' ? '#e8f8ff' : (s.tip || _avShade(s.col, 0.5)), _glow(s)) + (s.acc === 'wings' ? _p('M39 44 Q28 36 30 48 Q34 44 39 46Z M39 44 Q50 36 48 48 Q44 44 39 46Z', '#bfe3ff') : '') + (s.acc === 'venom' ? _c(39, 50, 1, '#7fff5a') : '') + (s.lvl >= 2 && !s.acc ? _r(37, 60, 4, 2, '#e6b422', 0.5) : ''),
+  // ---- offhand ----
+  shield: s => _p('M74 74 L90 74 L90 92 Q82 104 74 92Z', s.col, `${_out(s)}${_glow(s)}`) + _detail(s, 74, 74, 16, 20) + (s.lvl >= 2 ? _p('M82 76 L82 100', 'none', `stroke="${_avShade(s.col, 0.45)}" stroke-width="1.2"`) : ''),
+  // ---- ammo ----
+  runeorb: s => _c(98, 64, 5, s.col, ` stroke="${_avShade(s.col, -0.4)}" stroke-width="0.8" filter="url(#avGlow)"`) + `<text x="98" y="66.5" font-size="6" text-anchor="middle" fill="${_avShade(s.col, -0.6)}">${(s.acc || '?')[0].toUpperCase()}</text>`,
+  chin: s => _c(70, 92, 4, s.col, _out(s)) + _c(67.5, 89, 1.4, s.col) + _c(72.5, 89, 1.4, s.col) + _c(69, 92, 0.6, '#1a1a1a') + _c(71, 92, 0.6, '#1a1a1a'),
+  // ---- ring: a glint on the left hand ----
+  ring: s => _c(81, 95, 2.2, 'none', `stroke="${s.band}" stroke-width="1.1"`) + _c(81, 93, 1.4, s.col, ' filter="url(#avGlow)"'),
+  unknown: s => '',
+};
+const AV_LAYERS = [ ['cape','cape'], ['ammo','back'], ['legs','legs'], ['feet','feet'], ['body','body'], ['gloves','gloves'], ['neck','neck'], ['head','head'], ['offhand','offhand'], ['weapon','weapon'], ['ammo','front'], ['ring','ring'] ];
+
+function avatarSvg(eq){
+  const spec = slot => avatarSpec(eq?.[slot], slot);
+  const skin = '#f1c9a5', hair = '#5b3a1f';
+  let s = `<svg class="avatar-svg" viewBox="0 0 120 145" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your character">
+    <defs><filter id="avGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <ellipse cx="60" cy="139" rx="28" ry="4" fill="#000" opacity="0.25"/>`;
+  const layer = (slot, where) => { const sp = spec(slot); if (!sp || !AV_DRAW[sp.arch]) return '';
+    if (slot === 'ammo'){ const back = sp.arch === 'quiver'; if ((where === 'back') !== back) return ''; }
+    return AV_DRAW[sp.arch](sp); };
+  s += layer('cape', 'cape') + layer('ammo', 'back');
+  // base body
+  s += _r(46, 90, 12, 38, '#4a4f5a', 3) + _r(62, 90, 12, 38, '#4a4f5a', 3) + _r(44, 125, 16, 11, '#3a2a1f', 4) + _r(60, 125, 16, 11, '#3a2a1f', 4);
+  s += layer('legs') + layer('feet');
+  s += _r(34, 54, 10, 36, '#6a7a8a', 4) + _r(76, 54, 10, 36, '#6a7a8a', 4) + _c(39, 93, 5, skin) + _c(81, 93, 5, skin);
+  s += _p('M42 52 Q60 48 78 52 L76 92 L44 92Z', '#6a7a8a') + _r(55, 42, 10, 10, skin, 2);
+  s += layer('body') + layer('gloves');
+  { const cs = spec('cape'); if (cs && cs.arch === 'cape') s += AV_DRAW.capecollar(cs); }
+  s += _c(60, 32, 13, skin) + _p('M47 30 Q48 17 60 17 Q72 17 73 30 Q66 23 60 24 Q54 23 47 30Z', hair) + _c(55, 33, 1.3, '#2b2b2b') + _c(65, 33, 1.3, '#2b2b2b') + _p('M56 38 Q60 41 64 38', 'none', 'stroke="#8a4a3a" stroke-width="1" stroke-linecap="round"');
+  s += layer('neck') + layer('head') + layer('offhand') + layer('weapon') + layer('ammo', 'front') + layer('ring');
+  return s + '</svg>';
+}
+let _avatarSig = '';
+function renderAvatar(){
+  const el = $('avatarPanel'); if (!el) return;
+  const eq = state.equipment || {};
+  const sig = JSON.stringify(eq);
+  if (sig === _avatarSig && el.childElementCount) return; // only redraw when gear changes
+  _avatarSig = sig;
+  const pet = eq.pet ? PETS.find(p => p.id === eq.pet) : null;
+  el.innerHTML = `<div class="avatar-stage">${avatarSvg(eq)}` +
+    (pet ? `<div class="avatar-pet" data-tipid="${pet.id}" title="${pet.name}"><span>${pet.icon}</span></div>` : '') + `</div>`;
+}
+
 /* ---------- WHAT'S NEW ---------- */
 // Bump GAME_UPDATE.id with each release; players see the notes once on their next launch.
 const UPDATE_SEEN_KEY = 'idlewright_update_seen';
 const GAME_UPDATE = {
-  id: '2026-12-23-christmas',
+  id: '2026-12-23-christmas-avatar',
   title: "🎄 What's new — The Christmas Update",
   intro: 'A big one! Here is everything that changed since your last visit.',
   sections: [
+    { title: '🧍 New: your character avatar', items: [
+      'Your character now appears on the <b>Status</b> tab, wearing whatever you equip. Every helmet, armour piece, weapon, cape, amulet, ring and ammo type has its own look — and higher tiers get fancier, from plain bronze to glowing Worldcore.',
+      'Your <b>pet</b> keeps you company beside your character.',
+    ]},
     { title: '🎄 Christmas', items: [
       '<b>New quest: A Frostbitten Christmas</b> — Krampus has stolen Christmas! Needs Woodcutting 15, Cooking 25 and Crafting 20. Rewards a Santa hat, crackers and mince pies.',
       '<b>Krampus</b> — a repeatable level 40 boss. Every kill drops a <b>Christmas cracker</b>, with rare Krampus horns and the ⛄ Snowling pet.',
@@ -9994,6 +10286,7 @@ function toggleAutoOpen(){
 
 /* ---- Equipment section ---- */
 function renderEquipSection(){
+  renderAvatar();
   const el = $('equipPanel');
   if (!el) return;
   const stats = calcStats();
