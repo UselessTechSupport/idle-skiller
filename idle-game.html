@@ -6213,7 +6213,10 @@ function calcFloorSecs(action){
   return Math.max(action.baseMinSecs, secs * speedMult);
 }
 
-function getCurrentEffTicks(action){
+// exact=true returns the un-rounded tick count; the game loop uses it and carries the
+// leftover fraction, so small speed bonuses aren't lost to rounding on short actions
+function getCurrentEffTicks(action, exact = false){
+  const _ceil = exact ? (v => v) : Math.ceil;
   if (state.current?.floorTicks) return state.current.floorTicks;
   if (action.baseMaxSecs) return Math.round(calcFloorSecs(action) / (TICK_MS / 1000)); // DG fallback
   const base = action.ticks || 1;
@@ -6230,16 +6233,16 @@ function getCurrentEffTicks(action){
     if (action.lock){
       const toolMult = getToolSpeedMult('thieving');
       const agilMult = 1 - (agilLevel / 99 * 0.30);
-      return Math.max(1, Math.ceil(base * toolMult * agilMult * (1 - sumSpeed) * (1 - capeSpeed) * (1 - globalSpeed) * (1 - petSpeed) * (1 - warmAura) * (1 - jwlSpeed) * (1 - achSpeed) * (1 - legacySpeed)));
+      return Math.max(1, _ceil(base * toolMult * agilMult * (1 - sumSpeed) * (1 - capeSpeed) * (1 - globalSpeed) * (1 - petSpeed) * (1 - warmAura) * (1 - jwlSpeed) * (1 - achSpeed) * (1 - legacySpeed)));
     }
-    return Math.max(1, Math.ceil(base * (1 - (agilLevel / 99 * 0.20)) * (1 - sumSpeed) * (1 - capeSpeed) * (1 - globalSpeed) * (1 - petSpeed) * (1 - warmAura) * (1 - jwlSpeed) * (1 - achSpeed) * (1 - legacySpeed)));
+    return Math.max(1, _ceil(base * (1 - (agilLevel / 99 * 0.20)) * (1 - sumSpeed) * (1 - capeSpeed) * (1 - globalSpeed) * (1 - petSpeed) * (1 - warmAura) * (1 - jwlSpeed) * (1 - achSpeed) * (1 - legacySpeed)));
   }
   if (state.current?.skillId === 'runecrafting'){
     const agilLevel = effLvl('agility');
-    return Math.max(1, Math.ceil(base * (1 - (agilLevel / 99 * 0.25)) * getConstructionMult('runecrafting') * (1 - getArchBonus('speed_runecrafting')) * (1 - sumSpeed) * (1 - capeSpeed) * (1 - globalSpeed) * (1 - petSpeed) * (1 - warmAura) * (1 - jwlSpeed) * (1 - achSpeed) * (1 - legacySpeed)));
+    return Math.max(1, _ceil(base * (1 - (agilLevel / 99 * 0.25)) * getConstructionMult('runecrafting') * (1 - getArchBonus('speed_runecrafting')) * (1 - sumSpeed) * (1 - capeSpeed) * (1 - globalSpeed) * (1 - petSpeed) * (1 - warmAura) * (1 - jwlSpeed) * (1 - achSpeed) * (1 - legacySpeed)));
   }
   const archSpeed = getArchBonus(`speed_${state.current?.skillId}`);
-  return Math.max(1, Math.ceil(base * getToolSpeedMult(state.current?.skillId) * getConstructionMult(state.current?.skillId) * (1 - archSpeed) * (1 - sumSpeed) * (1 - capeSpeed) * (1 - globalSpeed) * (1 - petSpeed) * (1 - warmAura) * (1 - jwlSpeed) * (1 - achSpeed) * (1 - legacySpeed)));
+  return Math.max(1, _ceil(base * getToolSpeedMult(state.current?.skillId) * getConstructionMult(state.current?.skillId) * (1 - archSpeed) * (1 - sumSpeed) * (1 - capeSpeed) * (1 - globalSpeed) * (1 - petSpeed) * (1 - warmAura) * (1 - jwlSpeed) * (1 - achSpeed) * (1 - legacySpeed)));
 }
 
 function getConstructionMult(skillId){
@@ -6318,9 +6321,9 @@ function tick(){
           completeAction(action);
         } else {
           state.progress++;
-          const effTicks = getCurrentEffTicks(action);
-          if (state.progress > effTicks){
-            state.progress = 0;
+          const effTicks = getCurrentEffTicks(action, true);
+          if (state.progress >= effTicks){
+            state.progress -= effTicks; // keep the leftover fraction for the next action
             completeAction(action);
           }
         }
@@ -6432,9 +6435,9 @@ function applyOffline(){
 
   const offlineTicks = Math.floor(cappedMs / TICK_MS);
   const totalTicks = state.progress + offlineTicks;
-  const effTicks = getCurrentEffTicks(action);
+  const effTicks = getCurrentEffTicks(action, true);
   const maxCompleted = Math.floor(totalTicks / effTicks);
-  state.progress = totalTicks % effTicks;
+  state.progress = totalTicks - maxCompleted * effTicks;
   if (maxCompleted <= 0) return null;
 
   // Simulate prayer drain during offline combat
@@ -8806,7 +8809,7 @@ function renderActiveSkill(){
   if (state.current && state.current.skillId === s.id){
     const a = getAction(s.id, state.current.actionId);
     if (!a) return; // stale action ID; tick() clears it on next pass
-    const curEffTicks = getCurrentEffTicks(a);
+    const curEffTicks = getCurrentEffTicks(a, true);
     actionPct = Math.min(100, (state.progress / curEffTicks) * 100);
     const batchBadge = state.batch?.limit > 0 ? ` <span style="color:var(--dim)">[${state.batch.done + 1}/${state.batch.limit}]</span>` : '';
     if (s.id === 'dungeoneering'){
