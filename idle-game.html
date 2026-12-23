@@ -308,6 +308,18 @@
   .tab-btn:hover{border-color:var(--accent); color:var(--text);}
   .tab-btn.active{border-color:var(--accent); background:var(--accent2); color:var(--text);}
 
+  /* Cartomancy */
+  .card-grid{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+  .card-slot{display:flex; flex-direction:column; gap:2px; min-width:118px; flex:1 1 118px; max-width:170px;
+    background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font-size:12px;}
+  .card-slot.filled{border-color:var(--accent);}
+  .card-slot .card-title{font-weight:600;}
+  .card-slot .card-fx{color:var(--dim); font-size:11px;}
+  .card-slot .card-btns{display:flex; gap:4px; margin-top:2px;}
+  .card-row{display:flex; align-items:center; justify-content:space-between; gap:6px; padding:3px 0; font-size:12px; border-bottom:1px solid var(--line);}
+  .card-row.unowned{opacity:.45;}
+  .card-row .card-btns{display:flex; gap:4px; flex-shrink:0;}
+
   /* Offline modal */
   .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.6);
     display:none; align-items:center; justify-content:center; padding:20px; z-index:10;}
@@ -748,6 +760,7 @@ const SKILLCAPES = [
   {id:'slayer_cape',      name:'Slayer cape',      icon:'💀', skillId:'slayer',      cost:99000, perkType:'slayer_crit',            perkValue:0.10, perkLabel:'Monster Mastery: 10% crit chance vs assigned task monsters'},
   {id:'dungeoneering_cape',name:'Dungeoneering cape',icon:'🗝️',skillId:'dungeoneering',cost:99000,perkType:'dg_all_skills_xp',    perkValue:100,  perkLabel:'Jack of All Trades: Each floor grants 100 XP to every other skill'},
   {id:'archaeology_cape', name:'Archaeology cape', icon:'🏺', skillId:'archaeology', cost:99000, perkType:'extra_perk_slot',        perkValue:1,    perkLabel:'Extra Slot: Allows 1 additional artefact perk active at once'},
+  {id:'cartomancy_cape',  name:'Cartomancy cape',  icon:'🃏', skillId:'cartomancy',  cost:99000, perkType:'deck_slot',              perkValue:1,    perkLabel:'Full House: +1 Cartomancy deck slot'},
   {id:'max_cape',         name:'Max cape',         icon:'🎓', skillId:null,          cost:10000000,    perkType:null, perkValue:0, perkLabel:'All skillcape perks combined'},
   {id:'comp_cape',        name:'Completionist Cape',icon:'🏆',skillId:null,          cost:10000000000, perkType:null, perkValue:0, perkLabel:'All skillcape perks + powerful combat bonuses'},
 ];
@@ -798,6 +811,7 @@ const PETS = [
   {id:'pet_imp',           name:'Imp',            icon:'👺', skillId:'slayer',       perkType:'special',      perkValue:0,    perkLabel:'Slayer task completion grants double points'},
   {id:'pet_dungeon_rat',   name:"Lil' Lubi'",     icon:'🐀', skillId:'dungeoneering',perkType:'dg_token_pct', perkValue:0.05, perkLabel:'+5% DG token gain; 3% chance per floor to find a mini supply cache'},
   {id:'pet_dig_sprite',    name:'Dig Sprite',     icon:'🏺', skillId:'archaeology',  perkType:'special',      perkValue:0,    perkLabel:'10% chance per dig to progress a random other artifact at the same site'},
+  {id:'pet_paper_crane',   name:'Paper Crane',    icon:'🕊️', skillId:'cartomancy',   perkType:'card_drop',    perkValue:0.25, perkLabel:'+25% card drop chance'},
   // Bird egg pets — hatched from bird eggs (obtained via bird\'s nests in Woodcutting)
   {id:'pet_crimson_finch', name:'Crimson Finch',  icon:'🐦‍🔥', skillId:'woodcutting', perkType:'special',      perkValue:0.05, perkLabel:"5% extra chance per woodcutting action to find a bird's nest"},
   {id:'pet_blue_jay',      name:'Blue Jay',       icon:'🪶',   skillId:'fishing',    perkType:'special',      perkValue:0.05, perkLabel:'5% chance per fishing action to catch a bonus fish'},
@@ -1065,6 +1079,7 @@ const SKILL_ROADMAP = [
   {id:'slayer',       name:'Slayer',       type:'support', maxLevel:120, implemented:true},
   {id:'dungeoneering',name:'Dungeoneering',type:'support', maxLevel:120, implemented:true},
   {id:'archaeology',  name:'Archaeology',  type:'support', maxLevel:120, implemented:true},
+  {id:'cartomancy',   name:'Cartomancy',   type:'support', maxLevel:99,  implemented:true},
 ];
 
 const SKILL_ICON = {
@@ -1072,7 +1087,7 @@ const SKILL_ICON = {
   crafting:'💍',    fletching:'🪃', smithing:'🔨', cooking:'🍳',  firemaking:'🔥',
   runecrafting:'🔮', construction:'🏠', herblore:'🌿',
   melee:'⚔️',  defence:'🛡️', constitution:'❤️', ranged:'🏹', magic:'🔮', prayer:'🙏', summoning:'🧿',
-  agility:'🏃', thieving:'🪝', slayer:'💀', dungeoneering:'🗝️', archaeology:'🏺',
+  agility:'🏃', thieving:'🪝', slayer:'💀', dungeoneering:'🗝️', archaeology:'🏺', cartomancy:'🃏',
 };
 
 const TUTORIAL_STEPS = [
@@ -1281,7 +1296,7 @@ const SELL_PRICES = {
   construction_cape:49500, herblore_cape:49500, melee_cape:49500, defence_cape:49500,
   constitution_cape:49500, ranged_cape:49500, magic_cape:49500, prayer_cape:49500,
   summoning_cape:49500, agility_cape:49500, thieving_cape:49500, slayer_cape:49500,
-  dungeoneering_cape:49500, archaeology_cape:49500, max_cape:5000000, comp_cape:5000000000,
+  dungeoneering_cape:49500, archaeology_cape:49500, cartomancy_cape:49500, max_cape:5000000, comp_cape:5000000000,
   bronze_arrowhead:2, iron_arrowhead:4, steel_arrowhead:7,
   mithril_arrowhead:14, adamant_arrowhead:22, rune_arrowhead:55, dragon_arrowhead:150,
   lesser_attack_potion:150,   attack_potion:400,   supreme_attack_potion:900,
@@ -1311,7 +1326,7 @@ const SELL_PRICES = {
   adamant_crossbow_u:1000, mahogany_crossbow_u:1400, rune_crossbow_u:2000,
   dragon_crossbow_u:3200, elder_crossbow_u:5500, superior_crossbow_u:9000,
   burnt_food:15,
-  wooden_stool:40, oak_chair:400, teak_table:1200, mahogany_throne:2500, yew_bookcase:4000,
+  blank_card:5, wooden_stool:40, oak_chair:400, teak_table:1200, mahogany_throne:2500, yew_bookcase:4000,
   magic_wardrobe:6500, ornate_altar:10000, eternal_throne:18000,
   // Arrows
   bronze_arrow:8, iron_arrow:18, steel_arrow:35,
@@ -2802,6 +2817,16 @@ const ACTIONS = {
     { id:'meditate', name:'Meditate', label:'Meditations', category:'Meditation',
       levelReq:1, xp:0, ticks:10, meditate:true },
   ],
+  cartomancy:[
+    {id:'press_cards',       name:'Press blank cards',          label:'Cards pressed',  category:'Card Pressing', levelReq:1,  xp:15,  ticks:4, item:'blank_card', itemName:'Blank card', count:3,  ingredients:[{item:'plank',       count:1, name:'Plank'}]},
+    {id:'press_cards_maple', name:'Press blank cards (maple)',  label:'Cards pressed',  category:'Card Pressing', levelReq:35, xp:40,  ticks:5, item:'blank_card', itemName:'Blank card', count:6,  ingredients:[{item:'maple_plank', count:1, name:'Maple plank'}]},
+    {id:'press_cards_magic', name:'Press blank cards (magic)',  label:'Cards pressed',  category:'Card Pressing', levelReq:70, xp:90,  ticks:6, item:'blank_card', itemName:'Blank card', count:10, ingredients:[{item:'magic_plank', count:1, name:'Magic plank'}]},
+    {id:'inscribe_pale',         name:'Inscribe (pale)',         label:'Cards inscribed', category:'Inscribing', levelReq:5,  xp:60,  ticks:6, inscribe:{rank2:0},                                    ingredients:[{item:'blank_card',count:5,name:'Blank card'},{item:'pale_energy',        count:10,name:'Pale energy'}]},
+    {id:'inscribe_bright',       name:'Inscribe (bright)',       label:'Cards inscribed', category:'Inscribing', levelReq:25, xp:150, ticks:6, inscribe:{rank2:0.03},                                 ingredients:[{item:'blank_card',count:5,name:'Blank card'},{item:'bright_energy',      count:10,name:'Bright energy'}]},
+    {id:'inscribe_vibrant',      name:'Inscribe (vibrant)',      label:'Cards inscribed', category:'Inscribing', levelReq:45, xp:300, ticks:7, inscribe:{rank2:0.06, fool:0.02},                      ingredients:[{item:'blank_card',count:5,name:'Blank card'},{item:'vibrant_energy',     count:10,name:'Vibrant energy'}]},
+    {id:'inscribe_radiant',      name:'Inscribe (radiant)',      label:'Cards inscribed', category:'Inscribing', levelReq:65, xp:550, ticks:7, inscribe:{rank2:0.10, fool:0.02, wild:0.01},           ingredients:[{item:'blank_card',count:5,name:'Blank card'},{item:'radiant_energy',     count:10,name:'Radiant energy'}]},
+    {id:'inscribe_incandescent', name:'Inscribe (incandescent)', label:'Cards inscribed', category:'Inscribing', levelReq:85, xp:900, ticks:8, inscribe:{rank2:0.15, fool:0.02, wild:0.01, star:0.005},ingredients:[{item:'blank_card',count:5,name:'Blank card'},{item:'incandescent_energy',count:10,name:'Incandescent energy'}]},
+  ],
   archaeology: ARCH_SITES.map(s => ({
     id:          s.id,
     name:        s.name,
@@ -3084,6 +3109,7 @@ const COLLECTION_LOG_SOURCES = [
   // Pets
   { id:'skilling_pets', name:'Skilling Pets', category:'Pets', items:[
     {id:'pet_beaver',       name:'Beaver',        icon:'🦫'}, {id:'pet_rock_golem',   name:'Rock Golem',    icon:'🪨'},
+    {id:'pet_paper_crane',  name:'Paper Crane',   icon:'🕊️'},
     {id:'pet_tiny_kraken',  name:'DanFish',   icon:'🦑'}, {id:'pet_herb_sprite',  name:'Herb Sprite',   icon:'🌿'},
     {id:'pet_gecko',        name:'Gecko',         icon:'🦎'}, {id:'pet_wisp',         name:'Memory Wisp',   icon:'💫'},
     {id:'pet_crafting_imp', name:'Crafting Imp',  icon:'🎭'}, {id:'pet_robin',        name:'Robin',         icon:'🐦'},
@@ -3551,6 +3577,21 @@ const ITEM_STATS = {
   phoenix_arrow:    { desc:'Arrows tipped with phoenix feathers. Scorching on impact.' },
   phoenix_bow:      { range:72, attackInterval:5, damageMult:1.12, desc:'A powerful bow strung with phoenix sinew. Ignites with each shot.' },
   wooden_stool:     { desc:'A simple wooden stool. Sell it or keep it.' },
+  blank_card:       { desc:'A pressed blank card. Inscribe it with Divination energy in Cartomancy to draw a card.' },
+  willow_plank:     { desc:'A willow plank. Used to build the Fishing Pier in Construction.' },
+  maple_plank:      { desc:'A maple plank. Used to build the Hunting Lodge in Construction, and to press blank cards in Cartomancy.' },
+  yew_plank:        { desc:'A yew plank. Used to build yew bookcases and the Study, Workshop and Dungeon Room in Construction.' },
+  amulet_of_skill:  { desc:'+5% XP in every non-combat skill.' },
+  gatherers_band:   { desc:'10% chance for gathering skills to yield double.' },
+  artisan_ring:     { desc:'8% chance to save each ingredient when making items.' },
+  masters_ring:     { desc:'+10% XP in the skill you are training and +5% drop rate.' },
+  spirit_catcher:   { desc:'Fire spirits from Firemaking are caught automatically.' },
+  crystal_tool_seed:{ desc:'Upgrades your fishing rod to a Crystal fishing rod (40% faster fishing).' },
+  clue_autocomplete_easy:   { desc:'Instantly completes your active easy clue scroll.' },
+  clue_autocomplete_medium: { desc:'Instantly completes your active medium clue scroll.' },
+  clue_autocomplete_hard:   { desc:'Instantly completes your active hard clue scroll.' },
+  clue_autocomplete_elite:  { desc:'Instantly completes your active elite clue scroll.' },
+  clue_autocomplete_master: { desc:'Instantly completes your active master clue scroll.' },
   oak_chair:        { desc:'A sturdy oak chair. Sell it or keep it.' },
   teak_table:       { desc:'A finely crafted teak dining table.' },
   mahogany_throne:  { desc:'An imposing mahogany throne fit for a lord.' },
@@ -4145,6 +4186,7 @@ function freshState(){
     tutorial:        { done: false },
     openCounts:      {},
     skillBuffs:      {},
+    cartomancy:      { cards:{}, deck:[] },
     clueCompletions: {},
     clues:        { active: null },
     hardcore:       false,
@@ -4183,6 +4225,187 @@ function grantItem(id, name, qty=1){
   if (name) state.itemNames[id] = name;
 }
 
+/* ---------- CARTOMANCY ---------- */
+// One card per skill plus three specials. Effect values are for rank I / II / III.
+// Cards live in state.cartomancy.cards ({id:{1:n,2:n,3:n}}), not the inventory.
+// The deck holds card IDs; each slotted card uses the highest rank you own.
+const CARDS = [
+  {id:'woodsman',   name:'The Woodsman',    icon:'🪓', skillId:'woodcutting',  type:'speed_pct',         vals:[0.04,0.07,0.10]},
+  {id:'prospector', name:'The Prospector',  icon:'⛏️', skillId:'mining',       type:'speed_pct',         vals:[0.04,0.07,0.10]},
+  {id:'angler',     name:'The Angler',      icon:'🎣', skillId:'fishing',      type:'speed_pct',         vals:[0.04,0.07,0.10]},
+  {id:'gardener',   name:'The Gardener',    icon:'🌱', skillId:'farming',      type:'farm_speed',        vals:[0.05,0.08,0.12]},
+  {id:'tracker',    name:'The Tracker',     icon:'🐾', skillId:'hunter',       type:'speed_pct',         vals:[0.04,0.07,0.10]},
+  {id:'seer',       name:'The Seer',        icon:'🔮', skillId:'divination',   type:'xp_pct',            vals:[0.05,0.08,0.12]},
+  {id:'jeweller',   name:'The Jeweller',    icon:'💍', skillId:'crafting',     type:'xp_pct',            vals:[0.05,0.08,0.12]},
+  {id:'bowyer',     name:'The Bowyer',      icon:'🏹', skillId:'fletching',    type:'xp_pct',            vals:[0.05,0.08,0.12]},
+  {id:'smith',      name:'The Smith',       icon:'⚒️', skillId:'smithing',     type:'xp_pct',            vals:[0.05,0.08,0.12]},
+  {id:'chef',       name:'The Chef',        icon:'🍳', skillId:'cooking',      type:'xp_pct',            vals:[0.05,0.08,0.12]},
+  {id:'kindler',    name:'The Kindler',     icon:'🔥', skillId:'firemaking',   type:'xp_pct',            vals:[0.05,0.08,0.12]},
+  {id:'scribe',     name:'The Scribe',      icon:'📜', skillId:'runecrafting', type:'xp_pct',            vals:[0.05,0.08,0.12]},
+  {id:'architect',  name:'The Architect',   icon:'🏛️', skillId:'construction', type:'xp_pct',            vals:[0.05,0.08,0.12]},
+  {id:'alchemist',  name:'The Alchemist',   icon:'⚗️', skillId:'herblore',     type:'xp_pct',            vals:[0.05,0.08,0.12]},
+  {id:'warrior',    name:'The Warrior',     icon:'⚔️', skillId:'melee',        type:'dmg_pct',           vals:[0.03,0.05,0.08]},
+  {id:'bulwark',    name:'The Bulwark',     icon:'🛡️', skillId:'defence',      type:'dmg_taken',         vals:[0.03,0.05,0.08]},
+  {id:'heart',      name:'The Heart',       icon:'❤️', skillId:'constitution', type:'hp_regen',          vals:[0.10,0.20,0.30]},
+  {id:'archer',     name:'The Archer',      icon:'🎯', skillId:'ranged',       type:'dmg_pct',           vals:[0.03,0.05,0.08]},
+  {id:'magus',      name:'The Magus',       icon:'🪄', skillId:'magic',        type:'dmg_pct',           vals:[0.03,0.05,0.08]},
+  {id:'devout',     name:'The Devout',      icon:'🙏', skillId:'prayer',       type:'prayer_drain',      vals:[0.10,0.20,0.30]},
+  {id:'beastcaller',name:'The Beastcaller', icon:'🐺', skillId:'summoning',    type:'familiar_duration', vals:[0.10,0.20,0.30]},
+  {id:'runner',     name:'The Runner',      icon:'🏃', skillId:'agility',      type:'xp_pct',            vals:[0.05,0.08,0.12]},
+  {id:'rogue',      name:'The Rogue',       icon:'🗝️', skillId:'thieving',     type:'xp_pct',            vals:[0.05,0.08,0.12]},
+  {id:'executioner',name:'The Executioner', icon:'💀', skillId:'slayer',       type:'xp_pct',            vals:[0.05,0.08,0.12]},
+  {id:'delver',     name:'The Delver',      icon:'🕯️', skillId:'dungeoneering',type:'dg_tokens',         vals:[0.05,0.10,0.15]},
+  {id:'antiquarian',name:'The Antiquarian', icon:'🏺', skillId:'archaeology',  type:'xp_pct',            vals:[0.05,0.08,0.12]},
+  // Specials — only from Inscribing
+  {id:'fool',       name:'The Fool',        icon:'🃏', special:true,           type:'card_drop',         vals:[0.25,0.50,1.00]},
+  {id:'wild',       name:'The Wild Card',   icon:'🌀', special:true,           type:'wild',              vals:[0.50,0.75,1.00]},
+  {id:'star',       name:'The Star',        icon:'⭐', special:true,           type:'all_xp',            vals:[0.01,0.02,0.03]},
+];
+const CARD_BY_ID    = Object.fromEntries(CARDS.map(c => [c.id, c]));
+const CARD_BY_SKILL = Object.fromEntries(CARDS.filter(c => c.skillId).map(c => [c.skillId, c]));
+const CARD_SETS = [
+  {id:'gatherer', name:'Gatherer',    desc:'4 gathering-skill cards: +3% gathering XP'},
+  {id:'artisan',  name:'Artisan',     desc:'4 artisan-skill cards: +3% artisan XP'},
+  {id:'warrior',  name:'Warrior',     desc:'4 combat-skill cards: +3% damage'},
+  {id:'wanderer', name:'Wanderer',    desc:'4 support-skill cards: +5% support XP'},
+  {id:'spread',   name:'Full Spread', desc:'At least 1 card of each skill type: +2% all XP'},
+];
+const DECK_SLOT_LEVELS = [1, 10, 25, 40, 55, 70, 85, 99]; // 5 slots at level 1, one more at each later level
+const ROMAN = ['', 'I', 'II', 'III'];
+
+function _cartoState(){
+  if (!state.cartomancy) state.cartomancy = { cards:{}, deck:[] };
+  if (!state.cartomancy.cards) state.cartomancy.cards = {};
+  if (!state.cartomancy.deck)  state.cartomancy.deck  = [];
+  return state.cartomancy;
+}
+function getDeckSlots(){
+  const lvl = levelForXp(state.skills.cartomancy?.xp || 0);
+  return 4 + DECK_SLOT_LEVELS.filter(l => lvl >= l).length + getCapeBonus('deck_slot', null);
+}
+function cardRank(id){
+  const c = state.cartomancy?.cards?.[id];
+  return c ? (c[3] > 0 ? 3 : c[2] > 0 ? 2 : c[1] > 0 ? 1 : 0) : 0;
+}
+function addCard(id, rank){
+  const cs = _cartoState();
+  if (!cs.cards[id]) cs.cards[id] = {1:0, 2:0, 3:0};
+  cs.cards[id][rank] = (cs.cards[id][rank] || 0) + 1;
+}
+// Active deck entries [{def, value}] after rank and Wild Card copying
+function _activeDeck(){
+  const deck = (state.cartomancy?.deck || []).slice(0, getDeckSlots());
+  const out = [];
+  deck.forEach((id, i) => {
+    const def = CARD_BY_ID[id]; const r = cardRank(id);
+    if (!def || !r) return;
+    if (def.type === 'wild'){
+      const leftId = deck[i - 1], left = CARD_BY_ID[leftId], lr = cardRank(leftId);
+      if (left && left.type !== 'wild' && lr) out.push({def:left, value:left.vals[lr - 1] * def.vals[r - 1], copied:true});
+      return;
+    }
+    out.push({def, value:def.vals[r - 1]});
+  });
+  return out;
+}
+function getActiveCardSets(){
+  const counts = {gathering:0, artisan:0, combat:0, support:0};
+  for (const e of _activeDeck()){ if (e.copied || !e.def.skillId) continue; const t = SKILL_BY_ID[e.def.skillId]?.type; if (t in counts) counts[t]++; }
+  const sets = new Set();
+  if (counts.gathering >= 4) sets.add('gatherer');
+  if (counts.artisan   >= 4) sets.add('artisan');
+  if (counts.combat    >= 4) sets.add('warrior');
+  if (counts.support   >= 4) sets.add('wanderer');
+  if (Object.values(counts).every(n => n >= 1)) sets.add('spread');
+  return sets;
+}
+// Total Cartomancy bonus of a type. Skill-specific types need the matching skillId.
+function getCardBonus(type, skillId){
+  if (!state.cartomancy?.deck?.length) return 0;
+  let total = 0;
+  for (const e of _activeDeck()){
+    if (e.def.type === type && (!e.def.skillId || ['farm_speed','dmg_taken','hp_regen','prayer_drain','familiar_duration','dg_tokens'].includes(type) || e.def.skillId === skillId)) total += e.value;
+    if (type === 'xp_pct' && e.def.type === 'all_xp') total += e.value;
+  }
+  const sets = getActiveCardSets(), st = SKILL_BY_ID[skillId]?.type;
+  if (type === 'xp_pct'){
+    if (sets.has('gatherer') && st === 'gathering') total += 0.03;
+    if (sets.has('artisan')  && st === 'artisan')   total += 0.03;
+    if (sets.has('wanderer') && st === 'support')   total += 0.05;
+    if (sets.has('spread')) total += 0.02;
+  }
+  if (type === 'dmg_pct' && sets.has('warrior')) total += 0.03;
+  return total;
+}
+function describeCard(def, rank){
+  const v = def.vals[Math.max(1, rank) - 1], pct = Math.round(v * 100) + '%', sk = SKILL_BY_ID[def.skillId]?.name;
+  switch (def.type){
+    case 'speed_pct':         return `+${pct} ${sk} speed`;
+    case 'xp_pct':            return `+${pct} ${sk} XP`;
+    case 'farm_speed':        return `Crops grow ${pct} faster`;
+    case 'dmg_pct':           return `+${pct} ${sk} damage`;
+    case 'dmg_taken':         return `-${pct} damage taken`;
+    case 'hp_regen':          return `+${pct} HP regen`;
+    case 'prayer_drain':      return `-${pct} prayer drain`;
+    case 'familiar_duration': return `Familiars last ${pct} longer`;
+    case 'dg_tokens':         return `+${pct} Dungeoneering tokens`;
+    case 'card_drop':         return `+${pct} card drop chance`;
+    case 'wild':              return `Copies the card to its left at ${pct} strength`;
+    case 'all_xp':            return `+${pct} XP in every skill`;
+  }
+  return '';
+}
+// Passive drop: any action can drop a rank I card for that skill
+function rollCardDrop(skillId){
+  const def = CARD_BY_SKILL[skillId];
+  if (!def) return;
+  const chance = 0.001 * (1 + getCardBonus('card_drop') + getPetBonus('card_drop', null));
+  if (Math.random() >= chance) return;
+  addCard(def.id, 1);
+  grantXp('cartomancy', 100, true);
+  log(`🃏 A card slips from your work: ${def.name}!`);
+}
+// Inscribing draws a random card (specials and rank II by tier)
+function drawInscribedCard(ins){
+  const r = Math.random();
+  let id;
+  if      (ins.star && r < ins.star)                                id = 'star';
+  else if (ins.wild && r < (ins.star || 0) + ins.wild)              id = 'wild';
+  else if (ins.fool && r < (ins.star || 0) + (ins.wild || 0) + ins.fool) id = 'fool';
+  else { const pool = CARDS.filter(c => !c.special); id = pool[Math.floor(Math.random() * pool.length)].id; }
+  const rank = Math.random() < (ins.rank2 || 0) ? 2 : 1;
+  return {id, rank};
+}
+function slotCard(id){
+  const cs = _cartoState();
+  if (!cardRank(id) || cs.deck.includes(id)) return;
+  const slots = getDeckSlots();
+  const free = cs.deck.slice(0, slots).findIndex(x => !x);
+  if (free >= 0) cs.deck[free] = id;
+  else if (cs.deck.filter(Boolean).length < slots) cs.deck.push(id);
+  else { log(`Your deck is full (${slots} slots). Remove a card first.`); return; }
+  render();
+}
+function unslotCard(i){ const cs = _cartoState(); cs.deck.splice(i, 1); render(); }
+function moveCardLeft(i){ const cs = _cartoState(); if (i < 1) return; [cs.deck[i - 1], cs.deck[i]] = [cs.deck[i], cs.deck[i - 1]]; render(); }
+function fuseCard(id, rank){
+  const cs = _cartoState(); const c = cs.cards[id];
+  if (!c || rank > 2 || (c[rank] || 0) < 3) return;
+  c[rank] -= 3; c[rank + 1] = (c[rank + 1] || 0) + 1;
+  grantXp('cartomancy', rank === 1 ? 200 : 800);
+  log(`🃏 Combined 3× ${CARD_BY_ID[id].name} ${ROMAN[rank]} into ${ROMAN[rank + 1]}!`);
+  render();
+}
+function getCardTooltip(id){
+  const def = CARD_BY_ID[id]; if (!def) return '';
+  const c = state.cartomancy?.cards?.[id] || {}, r = cardRank(id);
+  let html = `<span class="tip-name">${def.icon} ${def.name}${r ? ' ' + ROMAN[r] : ''}</span>`;
+  html += `<span class="tip-line">${def.special ? 'Special card — only from Inscribing' : SKILL_BY_ID[def.skillId].name + ' card'}</span>`;
+  for (let k = 1; k <= 3; k++) html += `<span class="${k === r ? 'tip-perk' : 'tip-line'}">${ROMAN[k]}: ${describeCard(def, k)}${c[k] ? ` (own ${c[k]})` : ''}</span>`;
+  html += `<span class="tip-req">Combine 3 of a rank into 1 of the next</span>`;
+  return html;
+}
+
 // Skilling potion bonus for a stat ('speed_pct' / 'xp_pct') on a skill, from unexpired state.skillBuffs
 function getSkillPotionBonus(stat, skillId){
   if (!state.skillBuffs || !skillId) return 0;
@@ -4218,6 +4441,8 @@ function grantXp(skillId, xp, silent=false){
   if (potXp) xp *= (1 + potXp);
   const questXp = getQuestBonus('xp_pct', skillId);
   if (questXp) xp *= (1 + questXp);
+  const cardXp = getCardBonus('xp_pct', skillId);
+  if (cardXp) xp *= (1 + cardXp);
   const capeXp = getCapeBonus('xp_pct', skillId);
   if (capeXp) xp *= (1 + capeXp);
   const petXp = getPetBonus('xp_pct', skillId);
@@ -4287,7 +4512,7 @@ function activateSummon(pouchId){
   state.inventory[pouchId]--;
   if (state.inventory[pouchId] <= 0) delete state.inventory[pouchId];
   grantXp('summoning', def.consumeXp);
-  const _sumDurMult = (state.equipment?.pet === 'pet_mini_familiar' ? 1.5 : 1.0) * (1 + getCapeBonus('summon_duration', null));
+  const _sumDurMult = (state.equipment?.pet === 'pet_mini_familiar' ? 1.5 : 1.0) * (1 + getCapeBonus('summon_duration', null)) * (1 + getCardBonus('familiar_duration'));
   state.summoning.active = {
     pouchId, pouchName:def.name, icon:def.icon,
     effectType:def.effectType, effectValue:def.effectValue,
@@ -4409,6 +4634,7 @@ function getAchievementBonus(type, skillId){
 
 function getItemTooltip(itemId){
   if (!itemId) return '';
+  if (itemId.startsWith('card:')) return getCardTooltip(itemId.slice(5));
   const _pouchDef = SUMMONING_POUCHES.find(p => p.id === itemId);
   if (_pouchDef){
     let html = `<div class="tip-name">${_pouchDef.name}</div>`;
@@ -4463,6 +4689,12 @@ function getItemTooltip(itemId){
   if (req) lines.push(`<span class="tip-req">Requires ${req.level} ${SKILL_BY_ID[req.skill]?.name || req.skill}</span>`);
   const pe = POTION_EFFECTS[itemId];
   if (pe) lines.push(`<span class="tip-perk">🧪 ${pe.label || 'Restores resources'}</span>`);
+  // Intermediate items with no description: say which recipe uses them
+  if (lines.length === 0){
+    const _use = (ACTIONS.fletching || []).find(a => a.ingredients?.some(i => i.item === itemId));
+    if (_use) lines.push(`<span class="tip-line">Unfinished — used to make ${_use.itemName} in Fletching.</span>`,
+                         `<span class="tip-req">Requires Fletching level ${_use.levelReq}</span>`);
+  }
   if (lines.length === 0) return '';
   return `<span class="tip-name">${name}</span>` + lines.join('');
 }
@@ -4741,7 +4973,7 @@ function calcMobDamage(mob){
     });
     if (hasProtect) dmg = Math.max(0, Math.floor(dmg * 0.5));
   }
-  const archReduce = getArchBonus('mob_reduction');
+  const archReduce = getArchBonus('mob_reduction') + getCardBonus('dmg_taken');
   if (archReduce) dmg = Math.max(0, Math.round(dmg * (1 - archReduce)));
   return dmg;
 }
@@ -5061,6 +5293,8 @@ function combatTick(){
     if (capeDmg && playerDmg > 0) playerDmg = Math.max(1, Math.ceil(playerDmg * (1 + capeDmg)));
     const petDmg = getPetBonus(`${state.current.skillId}_dmg`, null);
     if (petDmg && playerDmg > 0) playerDmg = Math.max(1, Math.ceil(playerDmg * (1 + petDmg)));
+    const cardDmg = getCardBonus('dmg_pct', state.current.skillId);
+    if (cardDmg && playerDmg > 0) playerDmg = Math.max(1, Math.ceil(playerDmg * (1 + cardDmg)));
     // Spell effects on player damage (pre-apply)
     const _spellAmp = 1 + getJewelryBonus('spell_school_amp', null);
     if (spell){
@@ -5749,7 +5983,7 @@ function renderFarmTab(){
     el.appendChild(plantRow);
   } else {
     const elapsed   = Date.now() - f.plantedAt;
-    const growMs    = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
+    const growMs    = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming')) * (1 - getCardBonus('farm_speed', 'farming'));
     const pct       = Math.min(100, Math.floor(elapsed / growMs * 100));
     const remaining = Math.max(0, Math.ceil((f.plantedAt + growMs - Date.now()) / 1000));
     const mins = Math.floor(remaining / 60);
@@ -5925,7 +6159,7 @@ function renderFarmSection(){
     el.appendChild(plantRow);
   } else {
     const elapsed = Date.now() - f.plantedAt;
-    const growMs  = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
+    const growMs  = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming')) * (1 - getCardBonus('farm_speed', 'farming'));
     const pct     = Math.min(100, Math.floor(elapsed / growMs * 100));
     const remaining = Math.max(0, Math.ceil((f.plantedAt + growMs - Date.now()) / 1000));
     const mins = Math.floor(remaining / 60);
@@ -5957,7 +6191,7 @@ function renderFarmSection(){
       if (state.upgrades?.auto_harvest && state.upgrades?.auto_harvest_on && state.farming.readyAt) {
         const _cdGrowMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1)
           * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming'))
-          * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
+          * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming')) * (1 - getCardBonus('farm_speed', 'farming'));
         const rem = Math.max(0, Math.ceil((state.farming.readyAt + _cdGrowMs - Date.now()) / 1000));
         if (rem > 0) {
           const cdDiv = document.createElement('div');
@@ -6307,7 +6541,8 @@ function getCurrentEffTicks(action, exact = false){
   const warmAura    = state.equipment?.pet === 'pet_fire_sprite' ? 0.02 : 0; // Fire Sprite: 2% faster all skills
   const achSpeed    = getAchievementBonus('speed_pct', state.current?.skillId);
   const legacySpeed = getLegacyBonus('speed_pct') + getSkillPotionBonus('speed_pct', state.current?.skillId)
-                    + getQuestBonus('speed_pct', state.current?.skillId);
+                    + getQuestBonus('speed_pct', state.current?.skillId)
+                    + getCardBonus('speed_pct', state.current?.skillId);
   if (state.current?.skillId === 'thieving'){
     const agilLevel = effLvl('agility');
     if (action.lock){
@@ -6417,7 +6652,7 @@ function tick(){
     const now = Date.now();
     // Campfire: 3x HP regen while firemaking (adds 2 to the regen multiplier denominator)
     const _campfire = state.current?.skillId === 'firemaking' ? Math.max(0, getCapeBonus('campfire_regen', null) - 1) : 0;
-    if (now - (state.combat.lastRegen || 0) >= 30000 / (1 + getArchBonus('hp_regen') + getSummonBonus('hp_regen_mult') + getCapeBonus('hp_regen_mult', null) + getPetBonus('hp_regen_mult', null) + getJewelryBonus('hp_regen_mult', null) + _campfire)){
+    if (now - (state.combat.lastRegen || 0) >= 30000 / (1 + getArchBonus('hp_regen') + getCardBonus('hp_regen') + getSummonBonus('hp_regen_mult') + getCapeBonus('hp_regen_mult', null) + getPetBonus('hp_regen_mult', null) + getJewelryBonus('hp_regen_mult', null) + _campfire)){
       state.combat.hp = Math.min(state.combat.maxHp, state.combat.hp + 1);
       state.combat.lastRegen = now;
     }
@@ -6431,7 +6666,7 @@ function tick(){
     }, 0);
     if (totalDrain > 0){
       const pBonus = Math.max(1, state.stats.prayer || 1);
-      const prayerDrainReduction = getCapeBonus('prayer_drain', null) + getPetBonus('prayer_drain', null) + getJewelryBonus('prayer_drain', null);
+      const prayerDrainReduction = getCapeBonus('prayer_drain', null) + getPetBonus('prayer_drain', null) + getJewelryBonus('prayer_drain', null) + getCardBonus('prayer_drain');
       const threshold = Math.max(1, Math.round(10 / totalDrain * (1 + pBonus / 30) / Math.max(0.01, 1 - prayerDrainReduction)));
       state.prayer.drainCounter = (state.prayer.drainCounter || 0) + 1;
       if (state.prayer.drainCounter >= threshold){
@@ -6468,7 +6703,7 @@ function tick(){
   }
   // Farming: detect crop becoming ready and log once
   if (state.farming?.seed && !state.farming.ready) {
-    const growMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
+    const growMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming')) * (1 - getCardBonus('farm_speed', 'farming'));
     if (Date.now() >= state.farming.plantedAt + growMs) {
       state.farming.ready = true;
       if (!state.farming.readyAt) state.farming.readyAt = Date.now();
@@ -6477,7 +6712,7 @@ function tick(){
   }
   const _ahGrowMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1)
     * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming'))
-    * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
+    * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming')) * (1 - getCardBonus('farm_speed', 'farming'));
   if (state.farming?.ready && state.upgrades?.auto_harvest && state.upgrades?.auto_harvest_on &&
       state.farming.readyAt && Date.now() >= state.farming.readyAt + _ahGrowMs) {
     harvestCrop();
@@ -6530,7 +6765,7 @@ function applyOffline(){
     }, 0);
     if (totalDrain > 0){
       const pBonus = Math.max(1, state.stats.prayer || 1);
-      const pDrainRed = getCapeBonus('prayer_drain', null) + getPetBonus('prayer_drain', null)
+      const pDrainRed = getCapeBonus('prayer_drain', null) + getPetBonus('prayer_drain', null) + getCardBonus('prayer_drain')
                       + getJewelryBonus('prayer_drain', null);
       const threshold = Math.max(1, Math.round(
         10 / totalDrain * (1 + pBonus / 30) / Math.max(0.01, 1 - pDrainRed)));
@@ -6606,6 +6841,13 @@ function completeAction(action, silent){
       if (!silent) log('🔒 The lockpick slips — no reward this time.');
       return;
     }
+  }
+  // Cartomancy: Inscribing draws a card (ingredients were consumed above)
+  if (action.inscribe){
+    const _card = drawInscribedCard(action.inscribe);
+    addCard(_card.id, _card.rank);
+    if (!silent && (_card.rank > 1 || CARD_BY_ID[_card.id].special))
+      log(`🃏 Inscribed ${CARD_BY_ID[_card.id].name} ${ROMAN[_card.rank]}!`);
   }
   // Prayer: auto-select best bone from inventory
   if (action.autoBone){
@@ -7067,7 +7309,7 @@ function completeAction(action, silent){
   // Award DG tokens on floor completion; refresh cached values for next loop
   if (skillId === 'dungeoneering'){
     const dgLevel = levelForXp(state.skills['dungeoneering'].xp);
-    const tokens  = Math.max(1, Math.floor(dgLevel * action.tokenMult * (1 + getCapeBonus('dg_token_pct', null) + getPetBonus('dg_token_pct', null) + (state.upgrades?.token_surplus ? 0.15 : 0) + (state.upgrades?.token_mastery ? 0.25 : 0))));
+    const tokens  = Math.max(1, Math.floor(dgLevel * action.tokenMult * (1 + getCapeBonus('dg_token_pct', null) + getPetBonus('dg_token_pct', null) + getCardBonus('dg_tokens') + (state.upgrades?.token_surplus ? 0.15 : 0) + (state.upgrades?.token_mastery ? 0.25 : 0))));
     grantItem('dg_tokens', 'Dungeoneering tokens', tokens);
     // Dungeon Rat: 3% chance for mini supply cache
     if (state.equipment?.pet === 'pet_dungeon_rat' && Math.random() < 0.03){
@@ -7153,6 +7395,7 @@ function completeAction(action, silent){
 // A floor is one long action, so the DG pet rolls per floor at a rate scaled to floor length
 const DG_PET_CHANCE = { small_floor: 1/250, large_floor: 1/125, hardmode_floor: 1/50 };
 function rollSkillPet(skillId, action){
+  rollCardDrop(skillId);
   // Skilling pets — 1/5000 per action (0.0002); only if not already owned/equipped.
   // Runs online (via checkBonusDrop) and during offline catch-up.
   const _tryPet = (id, name, icon, msg, chance = 0.0002) => {
@@ -7187,6 +7430,7 @@ function rollSkillPet(skillId, action){
   if (skillId === 'slayer')      _tryPet('pet_imp',          'Imp',          '👺', 'An imp decides you are scary enough to follow!');
   if (skillId === 'dungeoneering')_tryPet('pet_dungeon_rat', "Lil' Lubi'",   '🐀', "Lil' Lubi' scurries out of the darkness!", DG_PET_CHANCE[action?.id] ?? 0.0002);
   if (skillId === 'archaeology') _tryPet('pet_dig_sprite',   'Dig Sprite',   '🏺', 'A sprite drifts from the excavation!');
+  if (skillId === 'cartomancy')  _tryPet('pet_paper_crane',  'Paper Crane',  '🕊️', 'A blank card folds itself into a paper crane!');
 }
 
 function checkBonusDrop(skillId, action, silent = false){
@@ -9065,6 +9309,78 @@ function renderActiveSkill(){
     thievDiv.innerHTML = `Agility bonus: <b>+${bonusPick}% pick</b> · <b>+${bonusLock}% lock speed</b> · <b>${bonusLoot}%</b> extra loot${slipStr}`;
     list.appendChild(thievDiv);
   }
+  if (s.id === 'cartomancy'){
+    const cs = _cartoState(), slots = getDeckSlots(), sets = getActiveCardSets();
+    const dropChance = 0.001 * (1 + getCardBonus('card_drop') + getPetBonus('card_drop', null));
+    const info = document.createElement('div');
+    info.className = 'dg-bonus';
+    info.innerHTML = `Deck: <b>${cs.deck.slice(0, slots).filter(Boolean).length} / ${slots}</b> slots`
+      + ` &nbsp;·&nbsp; Card drop: <b>1 in ${Math.round(1 / dropChance).toLocaleString()}</b> per action in any skill`;
+    list.appendChild(info);
+
+    const deckHdr = document.createElement('div');
+    deckHdr.className = 'action-category-header';
+    deckHdr.textContent = 'Deck';
+    list.appendChild(deckHdr);
+    const deckGrid = document.createElement('div');
+    deckGrid.className = 'card-grid';
+    let deckHtml = '';
+    for (let i = 0; i < slots; i++){
+      const id = cs.deck[i], def = CARD_BY_ID[id], r = cardRank(id);
+      if (def && r){
+        const fx = def.type === 'wild' ? (CARD_BY_ID[cs.deck[i - 1]] && CARD_BY_ID[cs.deck[i - 1]].type !== 'wild'
+                     ? `Copying ${CARD_BY_ID[cs.deck[i - 1]].name} at ${Math.round(def.vals[r - 1] * 100)}%` : 'Nothing to its left to copy')
+                   : describeCard(def, r);
+        deckHtml += `<div class="card-slot filled" data-tipid="card:${id}">
+          <span class="card-title">${def.icon} ${def.name} ${ROMAN[r]}</span><span class="card-fx">${fx}</span>
+          <span class="card-btns">${i > 0 ? `<button class="mini" onclick="moveCardLeft(${i})" title="Move left">◀</button>` : ''}<button class="mini" onclick="unslotCard(${i})">Remove</button></span></div>`;
+      } else {
+        deckHtml += `<div class="card-slot"><span class="card-fx">Empty slot</span></div>`;
+      }
+    }
+    const nextSlot = DECK_SLOT_LEVELS.find(l => l > lvl);
+    if (nextSlot) deckHtml += `<div class="card-slot"><span class="card-fx">🔒 Next slot at level ${nextSlot}</span></div>`;
+    deckGrid.innerHTML = deckHtml;
+    list.appendChild(deckGrid);
+
+    const setHdr = document.createElement('div');
+    setHdr.className = 'action-category-header';
+    setHdr.textContent = 'Set bonuses';
+    list.appendChild(setHdr);
+    const setDiv = document.createElement('div');
+    setDiv.style.cssText = 'font-size:12px;color:var(--dim);margin-bottom:10px;';
+    setDiv.innerHTML = CARD_SETS.map(st => `${sets.has(st.id) ? '✅' : '○'} <b>${st.name}</b> — ${st.desc.replace(/^[^:]*: /, '')} <span style="opacity:.7">(${st.desc.split(':')[0]})</span>`).join('<br>');
+    list.appendChild(setDiv);
+
+    const owned = CARDS.filter(c => cardRank(c.id)).length;
+    const colHdr = document.createElement('div');
+    colHdr.className = 'action-category-header';
+    colHdr.textContent = `Collection (${owned} / ${CARDS.length})`;
+    list.appendChild(colHdr);
+    const groups = [['Gathering','gathering'],['Artisan','artisan'],['Combat','combat'],['Support','support'],['Special',null]];
+    let colHtml = '';
+    for (const [label, type] of groups){
+      const cards = CARDS.filter(c => type ? (!c.special && SKILL_BY_ID[c.skillId]?.type === type) : c.special);
+      colHtml += `<div style="font-size:11px;font-weight:600;margin:6px 0 2px;color:var(--text)">${label}</div>`;
+      for (const c of cards){
+        const n = cs.cards[c.id] || {}, r = cardRank(c.id), inDeck = cs.deck.slice(0, slots).includes(c.id);
+        const counts = [1,2,3].map(k => n[k] ? `${ROMAN[k]}×${n[k]}` : '').filter(Boolean).join(' ');
+        let btns = '';
+        if (r && !inDeck) btns += `<button class="mini" onclick="slotCard('${c.id}')">Add</button>`;
+        if (inDeck)       btns += `<span style="font-size:11px;color:var(--accent)">In deck</span>`;
+        if ((n[1] || 0) >= 3) btns += `<button class="mini" onclick="fuseCard('${c.id}',1)">Combine → II</button>`;
+        if ((n[2] || 0) >= 3) btns += `<button class="mini" onclick="fuseCard('${c.id}',2)">Combine → III</button>`;
+        colHtml += `<div class="card-row${r ? '' : ' unowned'}" data-tipid="card:${c.id}">
+          <span>${c.icon} ${r ? `${c.name} ${ROMAN[r]}` : `${c.name} <span style="font-size:11px">— not found yet</span>`}
+            <span style="color:var(--dim);font-size:11px">${r ? describeCard(c, r) : ''}${counts ? ` · ${counts}` : ''}</span></span>
+          <span class="card-btns">${btns}</span></div>`;
+      }
+    }
+    const colDiv = document.createElement('div');
+    colDiv.style.marginBottom = '10px';
+    colDiv.innerHTML = colHtml;
+    list.appendChild(colDiv);
+  }
   if (s.id === 'runecrafting'){
     const rcDiv = document.createElement('div');
     rcDiv.className = 'dg-bonus';
@@ -9751,7 +10067,7 @@ function renderItemsPanel(){
 
   // Inline farm status
   if (state.farming?.seed){
-    const growMs  = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
+    const growMs  = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming')) * (1 - getCardBonus('farm_speed', 'farming'));
     const elapsed = Date.now() - state.farming.plantedAt;
     const pct     = Math.min(100, Math.round(elapsed / growMs * 100));
     html += `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px;">
@@ -9960,7 +10276,7 @@ function init(){
   if (state.prayer.drainCounter == null)         state.prayer.drainCounter = 0;
 
   // Farming: mark ready if crop matured while offline (timestamps survive saves)
-  const _offlineGrowMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
+  const _offlineGrowMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming')) * (1 - getCardBonus('farm_speed', 'farming'));
   if (state.farming?.seed && !state.farming.ready &&
       Date.now() >= state.farming.plantedAt + _offlineGrowMs) {
     state.farming.ready = true;
@@ -9968,7 +10284,7 @@ function init(){
   }
   const _offAhGrowMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1)
     * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming'))
-    * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
+    * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming')) * (1 - getCardBonus('farm_speed', 'farming'));
   if (state.farming?.ready && state.upgrades?.auto_harvest && state.upgrades?.auto_harvest_on &&
       state.farming.readyAt && Date.now() >= state.farming.readyAt + _offAhGrowMs) {
     harvestCrop();

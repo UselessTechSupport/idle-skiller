@@ -24,7 +24,7 @@ When creating a new character, choose between **Normal** (death restores HP and 
 
 ## Current state
 
-**All 26 skills implemented.** The game is actively in development.
+**All 27 skills implemented.** The game is actively in development.
 
 ### Implemented skills
 
@@ -89,10 +89,11 @@ When creating a new character, choose between **Normal** (death restores HP and 
 | Skill | Max Lv | Actions | Notes |
 |---|---|---|---|
 | Agility | 99 | 7 courses (Verdant Trail → Crystal) | Scaled XP; Danger Trail drops PK coins; Crystal course requires quest + 70 Thieving; bonuses to Thieving pick/lock and Runecrafting speed |
-| Thieving | 99 | 26 actions | Pickpocket (14 NPCs: melee, ranged, and mage-themed, catch/stun mechanic) + Locks (6 chests); combat items, seeds, gems, bars, runes, arrows, food, and potions from drops; agility gives extra loot chance; 📋 drop table viewer on all NPCs and chests |
+| Thieving | 99 | 27 actions | Pickpocket (15 NPCs: melee, ranged, and mage-themed, catch/stun mechanic) + Locks (6 chests); combat items, seeds, gems, bars, runes, arrows, food, and potions from drops; agility gives extra loot chance; 📋 drop table viewer on all NPCs and chests |
 | Slayer | 120 | 6 masters (Aldric → Duroc) | Task assignment system; 2–30 pts/task; kill-tracking per mob; task completion bonus XP; Points Shop in Store menu (6 unlocks: boss tasks, XP boost, **Auto-Task** 350pts, extended tasks, point mastery, skip task); Auto-Task automatically assigns from your chosen master on completion and **auto-switches your active combat target** to the new task mob |
 | Dungeoneering | 120 | 3 floor types | Time-based floors; earns tokens; token shop: **17 items** — permanent upgrades (Swift Passage, Token Surplus, Sage's Tome, Bonecrusher, Auto-Eat, Charming Imp, Scroll of Life, Auto-Harvest, Bone Grinder, Lucky Break, Abyssal Focus, Token Mastery, Ring of Kinship) + repeatable consumables (Charm Cask, Dungeon Supply Cache, Mysterious Geode) |
 | Archaeology | 120 | 7 dig sites, 21 artefacts (Sunken Observatory, lv 110: offline cap, Legacy Shard and pet-chance perks) | Each tick has a chance to find an artefact early (chance increases at higher-level sites); artefacts grant XP on discovery (1,200–22,000 depending on tier); collecting the full set of an artefact unlocks a permanent passive perk (up to 3 active); perks include XP%, speed%, stat boosts, HP regen |
+| Cartomancy | 99 | 8 actions + 29 cards | **New skill.** Press blank cards from planks, then Inscribe them with Divination energy to draw cards; any action in any skill also has a 1-in-1,000 chance to drop that skill's card. One card per skill (speed, XP, damage, regen and more) plus 3 specials (The Fool, The Wild Card, The Star). Combine 3 of a rank into the next (I → II → III). Deck of 5–12 slots (+1 with the cape); set bonuses for 4 cards of a skill type or one of each. Pet: Paper Crane |
 
 #### Combat (continued)
 
@@ -105,7 +106,7 @@ When creating a new character, choose between **Normal** (death restores HP and 
 **Core**
 - 0.6s game tick
 - XP curve: level 2 = 83 XP, level 99 ≈ 13M, level 120 supported
-- Training rates scale steeply: ~30–60k XP/hr at level 1, ~200k at level 50, ~600k at level 90+, ~700–900k at level 99–110; applies across all 26 skills including combat (per combat style), summoning, construction, and archaeology
+- Training rates scale steeply: ~30–60k XP/hr at level 1, ~200k at level 50, ~600k at level 90+, ~700–900k at level 99–110; applies across all 27 skills including combat (per combat style), summoning, construction, and archaeology
 - Autosave every 10 seconds (localStorage + in-memory fallback for sandboxed environments)
 - Offline progress — calculates up to 12h of gains on load; "while you were away" popup
 - **Drop table viewer** — click 📋 on any combat mob/boss or thieving NPC/chest to see its full drop table (item, quantity range, raw % chance)
@@ -126,8 +127,8 @@ When creating a new character, choose between **Normal** (death restores HP and 
 
 **Progression**
 - **Virtual levels** — all skills can accumulate XP up to virtual level 150 (sidebar displays e.g. `130/99`); virtual levels are cosmetic only and do not boost stats or gameplay
-- **Skillcapes** — 26 skill-specific capes (level 99 required, 99,000 coins each) with passive perks: gathering/artisan capes give +10% speed or +15% XP; combat capes give damage/defence/regen bonuses; Ranged cape gives 85% chance to save ammo; Magic cape gives 85% chance to save runes; support capes give thematic bonuses (prayer drain reduction, stun reduction, token gain, etc.)
-- **Max Cape** — requires level 99 in all 26 skills, costs 10M coins; contains every skillcape perk simultaneously
+- **Skillcapes** — 27 skill-specific capes (level 99 required, 99,000 coins each) with passive perks: gathering/artisan capes give +10% speed or +15% XP; combat capes give damage/defence/regen bonuses; Ranged cape gives 85% chance to save ammo; Magic cape gives 85% chance to save runes; support capes give thematic bonuses (prayer drain reduction, stun reduction, token gain, etc.)
+- **Max Cape** — requires level 99 in all 27 skills, costs 10M coins; contains every skillcape perk simultaneously
 - **Completionist Cape** — requires virtual level 150 in all implemented skills + all 79 achievements completed; costs 10B coins; contains all skillcape perks + BiS combat stats (ATK/RNG/MAG 80, DEF 120)
 - **Pets** — 36 equippable pets (26 from skilling at 1/5000, 10 from bosses at 1/500–1/1000); each has a unique skill-specific mechanic — examples: Beaver (5% double logs), Rock Golem (5% double ore), Gecko (0.5%/action universal impling scouting), Memory Wisp (3% replay last skill's XP), Crafting Imp (8% free craft), Robin (10% double fletching output), Chef Mouse (cooks always yield a burnt food side; burns give double), Fire Sprite (Warm Aura: 2% faster all skills), Herb Frog (3% supreme potion proc), Nimble Cat (30 Constitution XP per Agility lap), Raccoon (10% double pickpocket), Imp (double Slayer task points), Dig Sprite (10% cross-site artifact), Deep Spawn (boss; +10% damage on Slayer task), Phoenix Chick (boss; Phoenix Blessing: 1% chance to bulk-burn up to 50 logs for 90% XP); only one active at a time; tracked in Collection Log
 - Tool upgrade shop, Construction upgrades, Dungeoneering token shop — all consolidated inside the 🏪 Shop overlay
