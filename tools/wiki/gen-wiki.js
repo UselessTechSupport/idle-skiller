@@ -354,9 +354,9 @@ ${table(['Upgrade', 'Level', 'Cost', 'Effect'], D.CONSTRUCTION_SHOP.map(u => [u.
 Axes, pickaxes, fishing rods and lockpicks are upgraded from their skill page — see ${link('Woodcutting')}, ${link('Mining')}, ${link('Fishing')} and ${link('Thieving')}. T99/T100 axes and pickaxes need upgrade charms from the Legacy Exchange.
 `);
 
-// What's new
+// What's new (GitHub shows the page title from the file name, so no extra H1 here)
 const U = D.GAME_UPDATE;
-write("Whats New", `# What's New\n\n## ${U.title.replace(/^[^A-Za-z🎄]*/, '')}\n\n${U.intro}\n\n` +
+write("What's New", `_${U.intro}_\n\n## ${U.title.replace(/^.*?—\s*/, '🎄 ')}\n\n` +
   U.sections.map(s => `### ${s.title}\n\n${s.items.map(i => '- ' + i.replace(/<b>/g, '**').replace(/<\/b>/g, '**')).join('\n')}`).join('\n\n') + '\n');
 
 module.exports = { pages, link, table, N, D, skills, PLAY, REPO };

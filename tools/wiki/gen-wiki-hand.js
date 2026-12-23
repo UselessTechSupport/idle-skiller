@@ -16,7 +16,7 @@ IdleWright is a free idle RPG that runs in your browser. Train **${skills.length
 
 ### ▶ [Play now in your browser](${PLAY})
 
-> 🎄 **The Christmas Update is here!** Save Christmas from Krampus, pull crackers for party hats, and try the brand-new **Cartomancy** skill. See [[What's New|Whats New]] and the [[Christmas Event]].
+> 🎄 **The Christmas Update is here!** Save Christmas from Krampus, pull crackers for party hats, and try the brand-new **Cartomancy** skill. See [[What's New]] and the [[Christmas Event]].
 
 ---
 
@@ -33,7 +33,7 @@ IdleWright is a free idle RPG that runs in your browser. Train **${skills.length
 | [[Pets]] · [[Skillcapes]] | Every pet and cape with its unique perk |
 | [[Shops and Upgrades]] | Every shop, the Legacy Exchange and house upgrades |
 | [[Progression]] | Long-term goals: capes, achievements, Legacy Shards, collection log |
-| [[What's New|Whats New]] | Everything in the latest update |
+| [[What's New]] | Everything in the latest update |
 
 ---
 
@@ -144,9 +144,9 @@ Every boss, openable, clue tier and pet group has a collection log page — incl
 
 W('_Sidebar', `**[[Home]]** · **[▶ Play](${PLAY})**
 
-**[[Getting Started]]**
-**[[What's New|Whats New]]**
-**[[🎄 Christmas Event|Christmas Event]]**
+- **[[Getting Started]]**
+- **[[What's New]]**
+- **[[🎄 Christmas Event|Christmas Event]]**
 
 **Reference**
 - [[Skills]]
