@@ -816,6 +816,7 @@ const PETS = [
 ];
 
 const JEWELRY_PERKS = {
+  astral_sigil:       {type:'shard_rate',                              value:0.005},
   gold_amulet:        {type:'xp_pct',            skillId:null,         value:0.02},
   sapphire_amulet:    {type:'rune_save',                               value:0.05},
   emerald_amulet:     {type:'farm_speed',                              value:0.10},
@@ -1207,7 +1208,7 @@ const SELL_PRICES = {
   bronze_bar:30, iron_bar:55, steel_bar:100, mithril_bar:200, adamant_bar:320, rune_bar:800,
   raw_shrimps:6, raw_sardine:10, raw_trout:20, raw_salmon:35,
   raw_tuna:55, raw_lobster:80, raw_swordfish:130, raw_shark:250,
-  raw_rocktail:450, raw_sailfish:700,
+  raw_rocktail:450, raw_sailfish:700, raw_abyssal_eel:850,
   ironwort:150, shimmerleaf:350, thornweed:550, goldbloom:800,
   duskroot:1100, veilmoss:1400, crimsonherb:2000,
   uncut_sapphire:80, uncut_emerald:150, uncut_ruby:300, uncut_diamond:700,
@@ -1248,7 +1249,7 @@ const SELL_PRICES = {
   tungsten_ring:18000, alloy_ring:22000, depth_ring:28000,
   tungsten_amulet:20000, core_amulet:26000, forge_amulet:32000,
   pet_tungsten_shard:0,
-  harbinger_amulet:50000,
+  harbinger_amulet:50000, astral_sigil:120000,
   celestial_sword:100000, warlord_chestplate:150000, ancient_platebody:600000,
   abyssal_whip:40000, crystal_tool_seed:80000,
   raw_bird_meat:20, raw_rabbit:30,
@@ -1341,7 +1342,7 @@ const SELL_PRICES = {
   cooked_shrimps:10, cooked_herring:20, cooked_trout:35,
   cooked_salmon:60,  cooked_tuna:90,    cooked_lobster:130,
   cooked_swordfish:200, cooked_monkfish:350, cooked_shark:400,
-  cooked_great_white_shark:650, cooked_rocktail:750,
+  cooked_great_white_shark:650, cooked_rocktail:750, cooked_abyssal_eel:1100,
   // Combat rare drop materials (crafting ingredients for unique jewelry)
   goblin_sigil:400, ancient_bone:350, troll_tooth:500, werewolf_fang:700,
   shadow_shard:900, basilisk_eye:600, fire_essence:650, wyvern_heart:1400,
@@ -1545,6 +1546,7 @@ const ACTIONS = {
     {id:'cook_cavefish',          name:'Cook cavefish',          label:'Cavefish cooked',          levelReq:88, xp:385, ticks:4, item:'cooked_cavefish',          itemName:'Cooked cavefish',          ingredients:[{item:'raw_cavefish',          count:1, name:'Raw cavefish'}]},
     {id:'cook_rocktail',          name:'Cook rocktail',          label:'Rocktail cooked',          levelReq:93, xp:425, ticks:4, item:'cooked_rocktail',          itemName:'Cooked rocktail',          ingredients:[{item:'raw_rocktail',          count:1, name:'Raw rocktail'}]},
     {id:'cook_sailfish',          name:'Cook sailfish',          label:'Sailfish cooked',          levelReq:99, xp:595, ticks:5, item:'cooked_sailfish',          itemName:'Cooked sailfish',          ingredients:[{item:'raw_sailfish',          count:1, name:'Raw sailfish'}]},
+    {id:'cook_abyssal_eel',       name:'Cook abyssal eel',       label:'Abyssal eels cooked',      levelReq:96, xp:560, ticks:5, item:'cooked_abyssal_eel',       itemName:'Cooked abyssal eel', questReq:'deep_water', ingredients:[{item:'raw_abyssal_eel', count:1, name:'Raw abyssal eel'}]},
   ],
   fletching:[
     // --- Headless arrow shafts ---
@@ -1798,6 +1800,14 @@ const ACTIONS = {
             {item:'lesser_magic_potion', itemName:'Lesser magic potion', chance:0.05, min:1,  max:1,   notable:false},
             {item:'birch_wand',          itemName:'Birch wand',          chance:0.04, min:1,  max:1,   notable:false},
             {item:'cloth_hat',           itemName:'Cloth hat',           chance:0.03, min:1,  max:1,   notable:false}]},
+    {id:'pickpocket_smuggler', name:'Pickpocket Smuggler',    category:'Pickpocket', levelReq:50, xp:145,   ticks:4, questReq:'smugglers_ledger',
+     catchChance:0.31, catchZeroAt:10, stunTicks:5,
+     drops:[{item:'coins',           itemName:'Coins',            chance:1.00, min:45,  max:110, notable:false},
+            {item:'uncut_sapphire',  itemName:'Uncut sapphire',   chance:0.07, min:1,   max:1,   notable:false},
+            {item:'uncut_emerald',   itemName:'Uncut emerald',    chance:0.05, min:1,   max:1,   notable:false},
+            {item:'uncut_ruby',      itemName:'Uncut ruby',       chance:0.03, min:1,   max:1,   notable:true},
+            {item:'uncut_diamond',   itemName:'Uncut diamond',    chance:0.01, min:1,   max:1,   notable:true},
+            {item:'cooked_lobster',  itemName:'Cooked lobster',   chance:0.06, min:1,   max:2,   notable:false}]},
     {id:'pickpocket_knight',  name:'Pickpocket Knight',       category:'Pickpocket', levelReq:55, xp:165,   ticks:4,
      catchChance:0.30, catchZeroAt:10, stunTicks:5,
      drops:[{item:'coins',             itemName:'Coins',             chance:1.0,  min:50, max:120, notable:false},
@@ -1925,6 +1935,7 @@ const ACTIONS = {
     {id:'raw_cavefish',         name:'Fish cavefish',         levelReq:85, xp:1350, ticks:15, item:'raw_cavefish',         itemName:'Raw cavefish'},
     {id:'raw_rocktail',         name:'Fish rocktail',         levelReq:90, xp:1800, ticks:18, item:'raw_rocktail',         itemName:'Raw rocktail'},
     {id:'raw_sailfish',         name:'Fish sailfish',         levelReq:97, xp:2175, ticks:19, item:'raw_sailfish',         itemName:'Raw sailfish'},
+    {id:'raw_abyssal_eel',      name:'Fish abyssal eel',      levelReq:95, xp:2000, ticks:18, item:'raw_abyssal_eel',      itemName:'Raw abyssal eel', questReq:'deep_water'},
   ],
   divination:[
     {id:'pale_wisp',          name:'Pale wisp',          levelReq:1,  xp:25,   ticks:5,  item:'pale_energy',          itemName:'Pale energy',          category:'Gather Energy'},
@@ -2743,6 +2754,17 @@ const ACTIONS = {
              {item:'lunar_torso',      itemName:'Lunar torso',       chance:0.05,  min:1,max:1,  notable:true},
              {item:'lunar_legs',       itemName:'Lunar legs',        chance:0.05,  min:1,max:1,  notable:true},
              {item:'cooked_rocktail', itemName:'Cooked rocktail',    chance:0.15,  min:2,max:4, notable:false}]},
+    // Farmable Boss — unlocked by The Starbound Expedition (hand-in quest)
+    {id:'astral_warden', name:'Astral Warden', category:'Bosses', levelReq:100, xp:48000, ticks:380, questReq:'starbound_expedition',
+      spec:{type:'big_hit', interval:18, dmg:48, msg:'The Astral Warden calls down a falling star!'},
+      stats:{hp:6800, attack:90, defence:75},
+      drops:[{item:'coins',              itemName:'Coins',               chance:1.00,   min:10000,max:25000, notable:false},
+             {item:'void_bones',         itemName:'Void bones',          chance:1.00,   min:2, max:3,  notable:false},
+             {item:'incandescent_energy',itemName:'Incandescent energy', chance:0.30,   min:20,max:50, notable:false},
+             {item:'legacy_shard',       itemName:'Legacy Shard',        chance:0.25,   min:3, max:8,  notable:true},
+             {item:'starbark_logs',      itemName:'Starbark logs',       chance:0.20,   min:5, max:10, notable:false},
+             {item:'uncut_hydrix',       itemName:'Uncut hydrix',        chance:0.02,   min:1, max:1,  notable:true},
+             {item:'astral_sigil',       itemName:'Astral sigil',        chance:0.0025, min:1, max:1,  notable:true}]},
     // Quest Boss — one-time, no drops
     {id:'tungsten_titan_quest', name:'Tungsten Titan (Quest)', category:'Quest Bosses', levelReq:90, xp:0, ticks:320,
       stats:{hp:7000, attack:92, defence:78}, drops:[]},
@@ -3046,6 +3068,7 @@ const COLLECTION_LOG_SOURCES = [
   { id:'boss_solara',    name:'Commander Solara',    category:'Bosses', items:[{id:'celestial_sword',   name:'Celestial sword',    icon:'⚔️'},{id:'solar_shard', name:'Solar shard', icon:'☀️'}]},
   { id:'boss_karg',   name:'General Karg',     category:'Bosses', items:[{id:'warlord_chestplate', name:'Warlord chestplate',  icon:'🛡️'},{id:'warlord_helm', name:'Warlord helm', icon:'🪖'}]},
   { id:'boss_harbinger',        name:'The Harbinger',                  category:'Bosses', items:[{id:'ancient_platebody',   name:'Ancient platebody',    icon:'🛡️'},{id:'harbinger_amulet', name:'Harbinger amulet', icon:'💀'}]},
+  { id:'boss_astral_warden',    name:'Astral Warden',                  category:'Bosses', items:[{id:'astral_sigil', name:'Astral sigil', icon:'🌟'},{id:'uncut_hydrix', name:'Uncut hydrix', icon:'💎'}]},
   { id:'boss_ancient_lich',name:'Ancient Lich', category:'Bosses', items:[{id:'ancient_scroll',name:'Ancient scroll',icon:'📜'}]},
   { id:'boss_void_herald', name:'Void Herald',  category:'Bosses', items:[{id:'herald_amulet',name:"Herald's amulet",icon:'📿'},{id:'dragonstone_charm',name:'Dragonstone charm',icon:'✨'}]},
   { id:'boss_phoenix',     name:'Phoenix',      category:'Bosses', items:[{id:'phoenix_bow',name:'Phoenix bow',icon:'🏹'},{id:'pet_phoenix_chick',name:'Phoenix Chick',icon:'🔥'}]},
@@ -3119,7 +3142,7 @@ const MOB_CLOG_SOURCE = {
   void_stalker:'mob_void_stalker',
   goblin_king:'boss_goblin_king',
   burrower:'boss_burrower', void_dragon:'boss_void_dragon', deep_kings:'boss_deep_kings',
-  solara:'boss_solara', karg:'boss_karg', harbinger:'boss_harbinger',
+  solara:'boss_solara', karg:'boss_karg', harbinger:'boss_harbinger', astral_warden:'boss_astral_warden',
   ice_warrior:'mob_ice_warrior', vampire:'mob_vampire', ancient_lich:'boss_ancient_lich',
   void_herald:'boss_void_herald',
   phoenix:'boss_phoenix',
@@ -3140,7 +3163,7 @@ const OPENABLE_CLOG_SOURCE = {
 const CLOG_KILL_SOURCE = {
   boss_goblin_king:'goblin_king', boss_burrower:'burrower',
   boss_void_dragon:'void_dragon', boss_deep_kings:'deep_kings',
-  boss_solara:'solara', boss_karg:'karg', boss_harbinger:'harbinger',
+  boss_solara:'solara', boss_karg:'karg', boss_harbinger:'harbinger', boss_astral_warden:'astral_warden',
   boss_ancient_lich:'ancient_lich', boss_void_herald:'void_herald',
   boss_phoenix:'phoenix',
   mob_goblin:'goblin', mob_hill_giant:'hill_giant',
@@ -3312,6 +3335,7 @@ const EQUIP_REQS = {
   yew_wand:   {skill:'magic',level:52},  yew_staff:   {skill:'magic',level:52},
   magic_wand: {skill:'magic',level:64},  magic_staff: {skill:'magic',level:64},
   stormwing_staff:{skill:'magic',level:70}, venomous_staff:{skill:'magic',level:80},
+  astral_sigil:{skill:'defence',level:95},
   tremor_wand:{skill:'magic',level:85},     venomous_scythe:{skill:'magic',level:90},
   sovereign_wand:{skill:'magic',level:95},
   cloth_hat:{skill:'magic',level:20},      cloth_robe_top:{skill:'magic',level:20},     cloth_robe_bottom:{skill:'magic',level:20},
@@ -3590,6 +3614,7 @@ const ITEM_STATS = {
   warlord_helm:{defence:40, attack:10},
   prospector_helm:{defence:12, desc:"Senses companion ores while mining — yields one paired ore per action for certain rocks. No XP is granted for the bonus ore."},
   harbinger_amulet:{attack:15, range:15, mage:15, defence:20, dropRate:5},
+  astral_sigil:{attack:18, range:18, mage:18, defence:22, desc:'A sigil that fell with the Astral Warden. Doubles the base Legacy Shard chance.'},
   herald_amulet:   {attack:10, range:10, mage:10, defence:15, dropRate:3, desc:"A tri-stat amulet from the Void Herald. Boosts all combat styles and increases drop rates."},
   leviathan_fang:  {desc:'A relic from the Leviathan Kings. Needed for the Echoes of the Deep quest.'},
   solar_shard:     {desc:'A relic from Commander Solara. Needed for the Echoes of the Deep quest.'},
@@ -3720,7 +3745,9 @@ const ITEM_STATS = {
   raw_great_white_shark:{desc:'Raw great white shark. Cook it for a very large HP restore.'},
   raw_cavefish:         {desc:'Raw cavefish from deep underground. Cook it for a powerful heal.'},
   raw_rocktail:         {desc:'Raw rocktail. Cook it for one of the best heals available.'},
-  raw_sailfish:         {desc:'Raw sailfish from the deep sea. Cook it for the best heal in the game.'},
+  raw_sailfish:         {desc:'Raw sailfish from the deep sea. Cook it for one of the best heals in the game.'},
+  raw_abyssal_eel:      {desc:'A glowing eel from the Abyssal Trench. Cook it for the best heal in the game.'},
+  cooked_abyssal_eel:   {desc:'A cooked abyssal eel. Heals 80 HP.'},
   raw_rabbit:           {desc:'Raw rabbit. Cook it to restore a small amount of HP.'},
   raw_bird_meat:        {desc:'Raw bird meat. Cook it to restore HP.'},
   burnt_food:           {desc:'Charred beyond recognition. Not edible.'},
@@ -3921,7 +3948,7 @@ const EQUIP_SLOTS = {
   air_rune:'ammo', water_rune:'ammo', earth_rune:'ammo',  fire_rune:'ammo',
   mind_rune:'ammo', cosmic_rune:'ammo', chaos_rune:'ammo', nature_rune:'ammo',
   law_rune:'ammo',  death_rune:'ammo',  blood_rune:'ammo', soul_rune:'ammo',
-  warlord_helm:'head', harbinger_amulet:'neck', herald_amulet:'neck', ice_gloves:'gloves',
+  warlord_helm:'head', harbinger_amulet:'neck', astral_sigil:'neck', herald_amulet:'neck', ice_gloves:'gloves',
   ...Object.fromEntries(SKILLCAPES.map(c => [c.id, 'cape'])),
   ...Object.fromEntries(PETS.map(p => [p.id, 'pet'])),
   amulet_of_skill:'neck', spirit_catcher:'neck', combat_pendant:'neck', adventurers_amulet:'neck',
@@ -3978,7 +4005,7 @@ const FOOD_HEALS = {
   cooked_salmon:12, cooked_tuna:15, cooked_lobster:20,
   cooked_swordfish:25, cooked_monkfish:30, cooked_shark:40,
   cooked_great_white_shark:45, cooked_cavefish:50,
-  cooked_rocktail:55, cooked_sailfish:70,
+  cooked_rocktail:55, cooked_sailfish:70, cooked_abyssal_eel:80,
 };
 
 const POTION_EFFECTS = {
@@ -4189,6 +4216,8 @@ function grantXp(skillId, xp, silent=false){
   if (sumXp) xp *= (1 + sumXp);
   const potXp = getSkillPotionBonus('xp_pct', skillId);
   if (potXp) xp *= (1 + potXp);
+  const questXp = getQuestBonus('xp_pct', skillId);
+  if (questXp) xp *= (1 + questXp);
   const capeXp = getCapeBonus('xp_pct', skillId);
   if (capeXp) xp *= (1 + capeXp);
   const petXp = getPetBonus('xp_pct', skillId);
@@ -4469,6 +4498,7 @@ function _describePerk(p){
     case 'ore_upgrade':        return `${pct(p.value)} chance to receive next-tier ore when mining`;
     case 'damage_cap':         return `${pct(p.value)} chance any incoming hit deals only 1 damage`;
     case 'smith_double':       return `${pct(p.value)} chance to produce an extra item when smithing`;
+    case 'shard_rate':         return `+${(p.value * 100).toFixed(1)}% Legacy Shard chance`;
     case 'craft_double':       return `${pct(p.value)} chance to produce an extra item when crafting/fletching/runecrafting/divination`;
     default:                   return p.type;
   }
@@ -4582,7 +4612,8 @@ function getLegacyBonus(type){
                              + (state.upgrades.legacy_offline_2  ? 2 : 0);
     case 'shard_rate':  return (state.upgrades.legacy_doubler    ? 0.005 : 0)
                              + getPetBonus('legacy_shard_chance', null)
-                             + getArchBonus('shard_rate');
+                             + getArchBonus('shard_rate')
+                             + getJewelryBonus('shard_rate', null);
     default: return 0;
   }
 }
@@ -5718,7 +5749,7 @@ function renderFarmTab(){
     el.appendChild(plantRow);
   } else {
     const elapsed   = Date.now() - f.plantedAt;
-    const growMs    = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null));
+    const growMs    = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
     const pct       = Math.min(100, Math.floor(elapsed / growMs * 100));
     const remaining = Math.max(0, Math.ceil((f.plantedAt + growMs - Date.now()) / 1000));
     const mins = Math.floor(remaining / 60);
@@ -5894,7 +5925,7 @@ function renderFarmSection(){
     el.appendChild(plantRow);
   } else {
     const elapsed = Date.now() - f.plantedAt;
-    const growMs  = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null));
+    const growMs  = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
     const pct     = Math.min(100, Math.floor(elapsed / growMs * 100));
     const remaining = Math.max(0, Math.ceil((f.plantedAt + growMs - Date.now()) / 1000));
     const mins = Math.floor(remaining / 60);
@@ -5926,7 +5957,7 @@ function renderFarmSection(){
       if (state.upgrades?.auto_harvest && state.upgrades?.auto_harvest_on && state.farming.readyAt) {
         const _cdGrowMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1)
           * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming'))
-          * (1 - getJewelryBonus('farm_speed', null));
+          * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
         const rem = Math.max(0, Math.ceil((state.farming.readyAt + _cdGrowMs - Date.now()) / 1000));
         if (rem > 0) {
           const cdDiv = document.createElement('div');
@@ -6275,7 +6306,8 @@ function getCurrentEffTicks(action, exact = false){
   const jwlSpeed    = getJewelryBonus('speed_pct', state.current?.skillId);
   const warmAura    = state.equipment?.pet === 'pet_fire_sprite' ? 0.02 : 0; // Fire Sprite: 2% faster all skills
   const achSpeed    = getAchievementBonus('speed_pct', state.current?.skillId);
-  const legacySpeed = getLegacyBonus('speed_pct') + getSkillPotionBonus('speed_pct', state.current?.skillId);
+  const legacySpeed = getLegacyBonus('speed_pct') + getSkillPotionBonus('speed_pct', state.current?.skillId)
+                    + getQuestBonus('speed_pct', state.current?.skillId);
   if (state.current?.skillId === 'thieving'){
     const agilLevel = effLvl('agility');
     if (action.lock){
@@ -6436,7 +6468,7 @@ function tick(){
   }
   // Farming: detect crop becoming ready and log once
   if (state.farming?.seed && !state.farming.ready) {
-    const growMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null));
+    const growMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
     if (Date.now() >= state.farming.plantedAt + growMs) {
       state.farming.ready = true;
       if (!state.farming.readyAt) state.farming.readyAt = Date.now();
@@ -6445,7 +6477,7 @@ function tick(){
   }
   const _ahGrowMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1)
     * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming'))
-    * (1 - getJewelryBonus('farm_speed', null));
+    * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
   if (state.farming?.ready && state.upgrades?.auto_harvest && state.upgrades?.auto_harvest_on &&
       state.farming.readyAt && Date.now() >= state.farming.readyAt + _ahGrowMs) {
     harvestCrop();
@@ -6788,8 +6820,8 @@ function completeAction(action, silent){
       state.tools?.fishing === 'abyssal_rod' && Math.random() < 0.01){
     const fishActions = ACTIONS.fishing;
     const idx = fishActions.findIndex(a => a.id === state.current?.actionId);
-    if (idx >= 0 && idx < fishActions.length - 1){
-      const upgrade = fishActions[idx + 1];
+    const upgrade = idx >= 0 ? fishActions[idx + 1] : null;
+    if (upgrade && (!upgrade.questReq || state.quests?.[upgrade.questReq])){ // never upgrade into a quest-locked fish
       state.inventory[action.item]--;
       grantItem(upgrade.item, upgrade.itemName);
       if (!silent) log(`✨ Deep Sea Rod pulses — you caught a ${upgrade.itemName}!`);
@@ -7341,6 +7373,11 @@ const QUEST_NAMES = {
   echoes_of_deep:      'Echoes of the Deep',
   rise_of_the_phoenix: 'Rise of the Phoenix',
   heart_of_deep:       'Heart of the Deep',
+  smugglers_ledger:    "The Smuggler's Ledger",
+  old_grove:           'Roots of the Old Grove',
+  cold_forge:          'The Cold Forge',
+  deep_water:          'Song of the Deep Water',
+  starbound_expedition:'The Starbound Expedition',
 };
 const QUEST_COMPLETE_MSGS = {
   lost_city:           'The Crystal course is now accessible.',
@@ -7348,6 +7385,11 @@ const QUEST_COMPLETE_MSGS = {
   echoes_of_deep:      'The Void Herald can now be challenged in the Bosses tab.',
   rise_of_the_phoenix: 'The Phoenix has been defeated — it now roams the volcanic peaks.',
   heart_of_deep:       'The Titan has fallen — tungsten ingots can now be claimed from its remains in the Bosses tab.',
+  smugglers_ledger:    'Smugglers can now be pickpocketed. Permanent +5% Thieving XP.',
+  old_grove:           'The old grove remembers you. Crops grow 10% faster, permanently.',
+  cold_forge:          'The forge burns again. Smithing and Mining are permanently 5% faster.',
+  deep_water:          'The Abyssal Trench is open to Fishing, and Abyssal eels can be cooked.',
+  starbound_expedition:'The Astral Warden has descended — challenge it in the Bosses tab.',
 };
 const QUEST_DATA = [
   {
@@ -7410,10 +7452,107 @@ const QUEST_DATA = [
     rewards: 'Tungsten ingots · Tungsten jewelry crafting (lv 100–107) · Farmable Tungsten Titan boss',
     progressNote: 'Track progress in the Combat → Quests tab.',
   },
+  // Hand-in quests: meet every requirement, then press Complete Quest to hand in the items.
+  // perks are permanent bonuses read by getQuestBonus(); rewardItems are granted on completion.
+  {
+    id: 'smugglers_ledger',
+    name: "The Smuggler's Ledger",
+    icon: '🧾',
+    lore: 'A dockhand swears the harbour smugglers keep a ledger of every bribe in the city. Buy your way into their confidence, and their pockets are yours to pick.',
+    requirements: [
+      {type:'skill', id:'thieving', level:45, label:'Thieving 45'},
+      {type:'skill', id:'agility',  level:40, label:'Agility 40'},
+      {type:'item',  id:'coins', count:25000, label:'25,000 coins (handed in)'},
+    ],
+    handIn: [{id:'coins', count:25000}],
+    perks: [{type:'xp_pct', skills:['thieving'], value:0.05}],
+    rewards: 'Unlocks the Smuggler pickpocket target (Thieving 50) · Permanent +5% Thieving XP',
+    completable: true,
+  },
+  {
+    id: 'old_grove',
+    name: 'Roots of the Old Grove',
+    icon: '🌳',
+    lore: 'Beneath the oldest maples lies a grove that was planted before the first city. Feed its roots with care and the land itself will grow faster for you.',
+    requirements: [
+      {type:'skill', id:'farming',     level:55, label:'Farming 55'},
+      {type:'skill', id:'woodcutting', level:50, label:'Woodcutting 50'},
+      {type:'skill', id:'herblore',    level:45, label:'Herblore 45'},
+      {type:'item',  id:'goldbloom',   count:30, label:'30 Goldbloom (handed in)'},
+      {type:'item',  id:'maple_logs',  count:50, label:'50 Maple logs (handed in)'},
+    ],
+    handIn: [{id:'goldbloom', count:30}, {id:'maple_logs', count:50}],
+    perks: [{type:'farm_speed', skills:null, value:0.10}],
+    rewardItems: [{id:'crimsonherb_seed', name:'Crimsonherb seed', count:5}],
+    rewards: 'Permanent +10% crop growth speed · 5 Crimsonherb seeds',
+    completable: true,
+  },
+  {
+    id: 'cold_forge',
+    name: 'The Cold Forge',
+    icon: '⚒️',
+    lore: 'A dwarven forge has stood cold for a century. Bring metal, coal and long-burning timber, and the smiths who built it will share the secret of its fire.',
+    requirements: [
+      {type:'skill', id:'smithing',   level:70, label:'Smithing 70'},
+      {type:'skill', id:'mining',     level:70, label:'Mining 70'},
+      {type:'skill', id:'firemaking', level:60, label:'Firemaking 60'},
+      {type:'item',  id:'adamant_bar', count:25,  label:'25 Adamant bars (handed in)'},
+      {type:'item',  id:'coal',        count:200, label:'200 Coal (handed in)'},
+      {type:'item',  id:'yew_logs',    count:50,  label:'50 Yew logs (handed in)'},
+    ],
+    handIn: [{id:'adamant_bar', count:25}, {id:'coal', count:200}, {id:'yew_logs', count:50}],
+    perks: [{type:'speed_pct', skills:['smithing','mining'], value:0.05}],
+    rewards: 'Permanent +5% Smithing and Mining speed',
+    completable: true,
+  },
+  {
+    id: 'deep_water',
+    name: 'Song of the Deep Water',
+    icon: '🐋',
+    lore: 'Fishermen tell of a trench where the sea sings at night, and of eels that glow like lanterns. Feed the old harbour master well and she will show you the way.',
+    requirements: [
+      {type:'skill', id:'fishing',   level:80, label:'Fishing 80'},
+      {type:'skill', id:'cooking',   level:80, label:'Cooking 80'},
+      {type:'skill', id:'summoning', level:60, label:'Summoning 60'},
+      {type:'item',  id:'cooked_shark',          count:50, label:'50 Cooked sharks (handed in)'},
+      {type:'item',  id:'raw_great_white_shark', count:25, label:'25 Raw great white sharks (handed in)'},
+    ],
+    handIn: [{id:'cooked_shark', count:50}, {id:'raw_great_white_shark', count:25}],
+    rewards: 'Unlocks the Abyssal Trench (Fishing 95) · Abyssal eels (Cooking 96, heal 80 — the best food in the game)',
+    completable: true,
+  },
+  {
+    id: 'starbound_expedition',
+    name: 'The Starbound Expedition',
+    icon: '🔭',
+    lore: 'The drowned star charts point to a place where the sky once touched the earth. Light a beacon of starbark and pure energy, and whatever guards that place will come to meet you.',
+    requirements: [
+      {type:'skill', id:'archaeology', level:105, label:'Archaeology 105'},
+      {type:'skill', id:'woodcutting', level:105, label:'Woodcutting 105'},
+      {type:'skill', id:'divination',  level:90,  label:'Divination 90'},
+      {type:'item',  id:'starbark_logs',       count:20,  label:'20 Starbark logs (handed in)'},
+      {type:'item',  id:'incandescent_energy', count:100, label:'100 Incandescent energy (handed in)'},
+    ],
+    handIn: [{id:'starbark_logs', count:20}, {id:'incandescent_energy', count:100}],
+    rewards: 'Unlocks the Astral Warden boss (level 100) · Drops the Astral sigil (+18/18/18/22, +0.5% Legacy Shard chance)',
+    completable: true,
+  },
 ];
+// Permanent bonus from completed quests' perks (e.g. getQuestBonus('speed_pct', 'smithing'))
+function getQuestBonus(type, skillId){
+  if (!state.quests) return 0;
+  let total = 0;
+  for (const q of QUEST_DATA){
+    if (!state.quests[q.id] || !q.perks) continue;
+    for (const p of q.perks)
+      if (p.type === type && (p.skills == null || skillId == null || p.skills.includes(skillId))) total += p.value;
+  }
+  return total;
+}
 function completeQuest(questId){
   if (!state.quests) state.quests = {};
   state.quests[questId] = true;
+  for (const r of QUEST_DATA.find(q => q.id === questId)?.rewardItems || []) grantItem(r.id, r.name, r.count);
   const name = QUEST_NAMES[questId] || questId;
   const msg  = QUEST_COMPLETE_MSGS[questId] || '';
   log(`✨ Quest complete: ${name}! ${msg}`);
@@ -8202,6 +8341,7 @@ function startAction(skillId, actionId, batchLimit = 0){
   if (state.current?.skillId === skillId && state.current?.actionId === actionId && batchLimit === 0) return;
   const action = getAction(skillId, actionId);
   if (!action) return;
+  if (action.questReq && !state.quests?.[action.questReq]) return; // quest-locked
   if (!COMBAT_SKILL_IDS.has(skillId) && levelForXp(state.skills[skillId].xp) < action.levelReq) return; // locked
   if (action.skillReqs){
     const fail = action.skillReqs.find(r => levelForXp(state.skills[r.id]?.xp || 0) < r.lvl);
@@ -9611,7 +9751,7 @@ function renderItemsPanel(){
 
   // Inline farm status
   if (state.farming?.seed){
-    const growMs  = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null));
+    const growMs  = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
     const elapsed = Date.now() - state.farming.plantedAt;
     const pct     = Math.min(100, Math.round(elapsed / growMs * 100));
     html += `<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px;">
@@ -9820,7 +9960,7 @@ function init(){
   if (state.prayer.drainCounter == null)         state.prayer.drainCounter = 0;
 
   // Farming: mark ready if crop matured while offline (timestamps survive saves)
-  const _offlineGrowMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null));
+  const _offlineGrowMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1) * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming')) * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
   if (state.farming?.seed && !state.farming.ready &&
       Date.now() >= state.farming.plantedAt + _offlineGrowMs) {
     state.farming.ready = true;
@@ -9828,7 +9968,7 @@ function init(){
   }
   const _offAhGrowMs = FARM_GROW_MS * (state.upgrades?.herb_patch ? 0.75 : 1)
     * (1 - getCapeBonus('farm_speed','farming')) * (1 - getPetBonus('farm_speed','farming'))
-    * (1 - getJewelryBonus('farm_speed', null));
+    * (1 - getJewelryBonus('farm_speed', null)) * (1 - getQuestBonus('farm_speed', 'farming'));
   if (state.farming?.ready && state.upgrades?.auto_harvest && state.upgrades?.auto_harvest_on &&
       state.farming.readyAt && Date.now() >= state.farming.readyAt + _offAhGrowMs) {
     harvestCrop();

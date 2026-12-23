@@ -71,13 +71,18 @@ When creating a new character, choose between **Normal** (death restores HP and 
 
 **Combat level requirements** are recommendations only — all mobs are attackable at any level; a yellow ⚠ Rec. Lv hint appears when below the suggested level. Slayer level requirements still hard-lock slayer monsters.
 
-**Quests (5 total):** All quests are tracked in the dedicated **Quests tab** in the right panel (filter: All / Completed / Not Started).
+**Quests (10 total):** All quests are tracked in the dedicated **Quests tab** in the right panel (filter: All / Completed / Not Started).
 
 - **Goblin Diplomacy** — collect a Goblin Diplomatic Note from goblins (1/100, guaranteed at 1000kc), defeat the Goblin King quest boss (one-time) to unlock the Goblin King as a repeatable boss. Track progress in Combat → Quests.
-- **Discovering the Lost City** — pickpocket elves (lv 85 Thieving) for a 1/300 chance at a Crystal map fragment; complete via the Quests tab when Agility and Thieving are both 70+. Reward: unlocks the Crystal Agility Course and crystal tool seed drops.
+- **Discovering the Lost City** — pickpocket elves (lv 85 Thieving) for a 1/300 chance at a Crystal map fragment; complete via the Quests tab with Agility 70 and Thieving 85 (the fragment is handed in). Reward: unlocks the Crystal Agility Course and crystal tool seed drops.
 - **Echoes of the Deep** — collect the Leviathan fang (1/250 from Leviathan Kings) and Solar shard (1/250 from Commander Solara), then defeat the Void Herald quest boss (lv 95, one-time). Reward: unlocks the Void Herald as a farmable lv 90 boss. Void Herald drops the **Herald's amulet** (tri-stat +10 all combat, +3% drop rate) and **Dragonstone charms** for the Void drake pouch (lv 95 Summoning, +15% all XP). Track item progress in Combat → Quests.
 - **Rise of the Phoenix** — burn elder or eternal logs (lv 90 Firemaking) for a 1/300 chance at a **Phoenix ember**; defeat the Phoenix quest boss (one-time, lv 70 recommended). Reward: unlocks the Phoenix as a farmable lv 70 boss. Phoenix drops **phoenix feathers** (always, 1–3) used to fletch phoenix arrows, the rare **Phoenix bow** (1/125, range 72, lv 82 req, 1.12× damage), and the **Phoenix Chick** pet (1/500). Track item progress in Combat → Quests.
 - **Heart of the Deep** — requires Combat lv 90 and Crafting lv 85; defeat the Tungsten Titan quest boss (one-time). Reward: unlocks the Tungsten Titan as a farmable lv 90 boss which drops **tungsten ingots** (~5% chance); enables crafting of all 6 tungsten jewelry pieces (lv 100–107). Track progress in Combat → Quests.
+- **The Smuggler's Ledger** — Thieving 45, Agility 40; hand in 25,000 coins. Reward: Smuggler pickpocket target (Thieving 50, uncut gems) and permanent +5% Thieving XP.
+- **Roots of the Old Grove** — Farming 55, Woodcutting 50, Herblore 45; hand in 30 Goldbloom and 50 Maple logs. Reward: permanent +10% crop growth speed and 5 Crimsonherb seeds.
+- **The Cold Forge** — Smithing 70, Mining 70, Firemaking 60; hand in 25 Adamant bars, 200 Coal and 50 Yew logs. Reward: permanent +5% Smithing and Mining speed.
+- **Song of the Deep Water** — Fishing 80, Cooking 80, Summoning 60; hand in 50 Cooked sharks and 25 Raw great white sharks. Reward: Abyssal Trench (Fishing 95) and Abyssal eels (Cooking 96, heal 80 — best food).
+- **The Starbound Expedition** — Archaeology 105, Woodcutting 105, Divination 90; hand in 20 Starbark logs and 100 Incandescent energy. Reward: the **Astral Warden** boss (lv 100), which drops the Astral sigil (1/400; +18/18/18/22, +0.5% Legacy Shard chance).
 
 #### Support
 
@@ -142,7 +147,7 @@ When creating a new character, choose between **Normal** (death restores HP and 
 - **Tutorial** — opt-in at character creation (checkbox, on by default); 5-step overlay covering skills, actions, inventory, and next steps; skippable at any time; "First Steps" achievement fires on first completion or skip; replayable from Settings
 - Stop button always visible next to action progress bar
 - **Achievement system** — 87 achievements across Skills, Total Level, Combat, Slayer, and Special categories; filter by All / Hide Completed / Hide Locked; locked achievements require prerequisites (slayer unlocks, quest completion, etc.); select achievements grant permanent passive bonuses (XP% per skill, speed boosts) shown as green badges on the achievement card
-- **Quest log** — dedicated Quests tab listing all 4 quests with lore, skill/item requirements (✅/❌ per requirement), rewards text, and inline "Complete Quest" buttons where applicable; filters: All / Completed / Not Completed
+- **Quest log** — dedicated Quests tab listing all quests with lore, skill/item requirements (✅/❌ per requirement), rewards text, and inline "Complete Quest" buttons where applicable; filters: All / Completed / Not Completed
 - **Skill icons** — emoji icon prefixed on every skill row in the sidebar
 - **Collection Log** — 34 drop sources across 6 categories (Woodcutting, Mining, Fishing, Agility, Hunter, Combat, Bosses, Pets, Clue Scrolls); tracks per-item obtain counts; unobtained items shown greyed; global and per-source progress counters; kill count shown per boss/mob source, opened count per geode/jar/spirit source, completion count per clue tier
 - **Smithing tab** grouped into 4 broad sections (Bars / Armour / Weapons / Other) instead of a separate header per metal tier
