@@ -1243,7 +1243,7 @@ const SELL_PRICES = {
   duskroot:1100, veilmoss:1400, crimsonherb:2000,
   uncut_sapphire:80, uncut_emerald:150, uncut_ruby:300, uncut_diamond:700,
   uncut_dragonstone:2500, uncut_onyx:15000, uncut_hydrix:150000,
-  cut_sapphire:150, cut_emerald:280, cut_ruby:560, cut_diamond:1200, cut_dragonstone:4000,
+  sapphire:150, emerald:280, ruby:560, diamond:1200, dragonstone:4000,
   bones:15, big_bones:50, dragon_bones:200,
   gold_charm:100, green_charm:400, crimson_charm:1200, blue_charm:4000,
   green_dragonhide:300, blue_dragonhide:600, red_dragonhide:1000, black_dragonhide:1600, royal_dragonhide:2400,
@@ -1258,7 +1258,7 @@ const SELL_PRICES = {
   air_rune:6, water_rune:6, earth_rune:6, fire_rune:6,
   mind_rune:10, chaos_rune:35, death_rune:70, blood_rune:130, soul_rune:200,
   cosmic_rune:20, nature_rune:40, law_rune:60,
-  pale_energy:4, flickering_energy:10, bright_energy:20, glowing_energy:35,
+  pale_energy:4, flickering_energy:10, bright_energy:20, gleaming_energy:35,
   vibrant_energy:60, lustrous_energy:90, brilliant_energy:130,
   radiant_energy:180, luminous_energy:240, incandescent_energy:320,
   birds_nest_seeds:600, birds_nest_ring:900,
@@ -1285,7 +1285,7 @@ const SELL_PRICES = {
   raw_bird_meat:20, raw_rabbit:30,
   troll_hide:350, werewolf_fur:450, wyvern_bones:350, wyvern_scale:800,
   stone_fragment:200, vampire_dust:5000, ancient_scroll:80000,
-  void_scale:3000, leviathan_fang:8000, solar_shard:12000, crystal_map_fragment:1000,
+  void_scale:3000, leviathan_fang:8000, solar_shard:12000, crystal_map_fragment:1000, crystal_shard:250,
   dragonstone_charm:15000, herald_amulet:80000, void_drake_pouch:50000,
   earth_impling_jar:500, nature_impling_jar:2000, kingly_impling_jar:8000,
   clue_scroll_easy:10000, clue_scroll_medium:30000, clue_scroll_hard:75000,
@@ -2124,16 +2124,16 @@ const ACTIONS = {
      ingredients:[{item:'rune_essence',count:100,name:'Rune essence'},{item:'air_rune',count:400,name:'Air rune'},{item:'soul_rune',count:40,name:'Soul rune'}]},
     {id:'infuse_venomous_staff',  name:'Infuse Venomous staff',  label:'Staves infused', category:'Infuse Magic Gear',
      levelReq:95,  xp:2420, ticks:22, item:'venomous_staff',  itemName:'Venomous staff',
-     ingredients:[{item:'rune_essence',count:150,name:'Rune essence'},{item:'nature_rune',count:200,name:'Nature rune'},{item:'death_rune',count:40,name:'Death rune'},{item:'cut_dragonstone',count:1,name:'Dragonstone'}]},
+     ingredients:[{item:'rune_essence',count:150,name:'Rune essence'},{item:'nature_rune',count:200,name:'Nature rune'},{item:'death_rune',count:40,name:'Death rune'},{item:'dragonstone',count:1,name:'Dragonstone'}]},
     {id:'infuse_tremor_wand',     name:'Infuse Tremor wand',     label:'Wands infused',  category:'Infuse Magic Gear',
      levelReq:100, xp:3020, ticks:25, item:'tremor_wand',     itemName:'Tremor wand',
-     ingredients:[{item:'rune_essence',count:200,name:'Rune essence'},{item:'earth_rune',count:200,name:'Earth rune'},{item:'soul_rune',count:50,name:'Soul rune'},{item:'cut_onyx',count:1,name:'Onyx'}]},
+     ingredients:[{item:'rune_essence',count:200,name:'Rune essence'},{item:'earth_rune',count:200,name:'Earth rune'},{item:'soul_rune',count:50,name:'Soul rune'},{item:'onyx',count:1,name:'Onyx'}]},
     {id:'infuse_venomous_scythe', name:'Infuse Venomous scythe', label:'Scythes infused',category:'Infuse Magic Gear',
      levelReq:105, xp:3700, ticks:28, item:'venomous_scythe', itemName:'Venomous scythe',
-     ingredients:[{item:'rune_essence',count:300,name:'Rune essence'},{item:'death_rune',count:200,name:'Death rune'},{item:'blood_rune',count:100,name:'Blood rune'},{item:'void_scale',count:1,name:'Void scale'},{item:'cut_hydrix',count:1,name:'Hydrix'}]},
+     ingredients:[{item:'rune_essence',count:300,name:'Rune essence'},{item:'death_rune',count:200,name:'Death rune'},{item:'blood_rune',count:100,name:'Blood rune'},{item:'void_scale',count:1,name:'Void scale'},{item:'hydrix',count:1,name:'Hydrix'}]},
     {id:'infuse_sovereign_wand',  name:'Infuse Sovereign wand',  label:'Wands infused',  category:'Infuse Magic Gear',
      levelReq:110, xp:4300, ticks:30, item:'sovereign_wand',  itemName:'Sovereign wand',
-     ingredients:[{item:'rune_essence',count:400,name:'Rune essence'},{item:'soul_rune',count:200,name:'Soul rune'},{item:'blood_rune',count:100,name:'Blood rune'},{item:'cut_hydrix',count:2,name:'Hydrix'}]},
+     ingredients:[{item:'rune_essence',count:400,name:'Rune essence'},{item:'soul_rune',count:200,name:'Soul rune'},{item:'blood_rune',count:100,name:'Blood rune'},{item:'hydrix',count:2,name:'Hydrix'}]},
   ],
   construction:[
     {id:'make_plank',          name:'Make plank',          label:'Planks made', levelReq:1,  xp:29,  ticks:4,  item:'plank',          itemName:'Plank',          ingredients:[{item:'normal_logs',        count:1, name:'Logs'}]},
@@ -2193,7 +2193,7 @@ const ACTIONS = {
       drops:[{item:'bones',        itemName:'Bones',        chance:1.00, min:1,max:1, notable:false},
              {item:'coins',        itemName:'Coins',        chance:1.00, min:15,max:60,  notable:false},
              {item:'gold_charm',   itemName:'Gold charm',   chance:0.09, min:1,max:1, notable:false},
-             {item:'coal_ore',     itemName:'Coal ore',     chance:0.06, min:1,max:3, notable:false},
+             {item:'coal',     itemName:'Coal',     chance:0.06, min:1,max:3, notable:false},
              {item:'earth_rune',   itemName:'Earth rune',   chance:0.06, min:3,max:8, notable:false},
              {item:'mithril_ore',  itemName:'Mithril ore',  chance:0.025,min:1,max:1, notable:false},
              {item:'shortbow',     itemName:'Shortbow',     chance:0.03, min:1,max:1, notable:false},
@@ -2229,7 +2229,7 @@ const ACTIONS = {
              {item:'bone_maul',    itemName:'Bone Maul',    chance:0.0025,min:1,max:1,   notable:true},
              {item:'ironwort_seed',itemName:'Ironwort seed', chance:0.04, min:1,max:2,   notable:false},
              {item:'uncut_emerald',itemName:'Uncut emerald', chance:0.025,min:1,max:1,   notable:false},
-             {item:'coal_ore',     itemName:'Coal ore',      chance:0.06, min:1,max:3,   notable:false},
+             {item:'coal',     itemName:'Coal',      chance:0.06, min:1,max:3,   notable:false},
              {item:'oak_shortbow', itemName:'Oak shortbow', chance:0.03, min:1,max:1,   notable:false},
              {item:'steel_arrow',  itemName:'Steel arrow',  chance:0.05, min:5,max:15,  notable:false},
              {item:'leather_body', itemName:'Leather body', chance:0.02, min:1,max:1,   notable:false},
@@ -2306,12 +2306,12 @@ const ACTIONS = {
     {id:'emerald_drake', name:'Emerald Drake', category:'Mobs', levelReq:55, xp:500,  ticks:13, stats:{hp:170, attack:40, defence:28},
       drops:[{item:'dragon_bones',     itemName:'Dragon bones',      chance:1.00, min:1,max:1,   notable:true},
              {item:'coins',            itemName:'Coins',             chance:1.00, min:120,max:400,notable:false},
-             {item:'green_dhide',      itemName:'Green dragonhide',  chance:1.00, min:1,max:1,   notable:true},
+             {item:'green_dragonhide',      itemName:'Green dragonhide',  chance:1.00, min:1,max:1,   notable:true},
              {item:'dragon_arrowhead', itemName:'Dragon arrowhead',  chance:0.30, min:3,max:7,   notable:false},
              {item:'gold_charm',       itemName:'Gold charm',        chance:0.12, min:1,max:1,   notable:false},
              {item:'green_charm',      itemName:'Green charm',       chance:0.04, min:1,max:1,   notable:false},
              {item:'crimson_charm',    itemName:'Crimson charm',     chance:0.03, min:1,max:1,   notable:true},
-             {item:'cut_emerald',      itemName:'Emerald',           chance:0.04, min:1,max:1,   notable:false},
+             {item:'emerald',      itemName:'Emerald',           chance:0.04, min:1,max:1,   notable:false},
              {item:'nature_rune',      itemName:'Nature rune',       chance:0.05, min:3,max:8,   notable:false},
              {item:'green_dhide_vambs',itemName:'Green dhide vambs', chance:0.08, min:1,max:1,   notable:false},
              {item:'green_dhide_chaps',itemName:'Green dhide chaps', chance:0.04, min:1,max:1,   notable:false},
@@ -2319,12 +2319,12 @@ const ACTIONS = {
     {id:'azure_drake',   name:'Azure Drake',   category:'Mobs', levelReq:65, xp:836,  ticks:15, stats:{hp:230, attack:50, defence:35},
       drops:[{item:'dragon_bones',     itemName:'Dragon bones',      chance:1.00, min:1,max:1,   notable:true},
              {item:'coins',            itemName:'Coins',             chance:1.00, min:180,max:600,notable:false},
-             {item:'blue_dhide',       itemName:'Blue dragonhide',   chance:1.00, min:1,max:1,   notable:true},
+             {item:'blue_dragonhide',       itemName:'Blue dragonhide',   chance:1.00, min:1,max:1,   notable:true},
              {item:'dragon_arrowhead', itemName:'Dragon arrowhead',  chance:0.40, min:5,max:10,  notable:false},
              {item:'gold_charm',       itemName:'Gold charm',        chance:0.13, min:1,max:1,   notable:false},
              {item:'green_charm',      itemName:'Green charm',       chance:0.05, min:1,max:1,   notable:false},
              {item:'crimson_charm',    itemName:'Crimson charm',     chance:0.03, min:1,max:1,   notable:true},
-             {item:'cut_sapphire',     itemName:'Sapphire',          chance:0.04, min:1,max:1,   notable:false},
+             {item:'sapphire',     itemName:'Sapphire',          chance:0.04, min:1,max:1,   notable:false},
              {item:'water_rune',       itemName:'Water rune',        chance:0.06, min:5,max:10,  notable:false},
              {item:'law_rune',         itemName:'Law rune',          chance:0.04, min:2,max:5,   notable:false},
              {item:'blue_dhide_vambs', itemName:'Blue dhide vambs',  chance:0.06, min:1,max:1,   notable:false},
@@ -2338,7 +2338,7 @@ const ACTIONS = {
              {item:'gold_charm',       itemName:'Gold charm',       chance:0.13, min:1,  max:1,   notable:false},
              {item:'green_charm',      itemName:'Green charm',      chance:0.04, min:1,  max:1,   notable:false},
              {item:'crimson_charm',    itemName:'Crimson charm',    chance:0.03, min:1,  max:1,   notable:true},
-             {item:'cut_ruby',         itemName:'Ruby',             chance:0.04, min:1,  max:1,   notable:false},
+             {item:'ruby',         itemName:'Ruby',             chance:0.04, min:1,  max:1,   notable:false},
              {item:'fire_rune',        itemName:'Fire rune',        chance:0.06, min:5,  max:12,  notable:false},
              {item:'red_dhide_vambs',  itemName:'Red dhide vambs',  chance:0.05, min:1,  max:1,   notable:false},
              {item:'red_dhide_chaps',  itemName:'Red dhide chaps',  chance:0.03, min:1,  max:1,   notable:false},
@@ -2346,13 +2346,13 @@ const ACTIONS = {
     {id:'obsidian_drake', name:'Obsidian Drake', category:'Mobs', levelReq:80, xp:1456, ticks:18, stats:{hp:320, attack:65, defence:48},
       drops:[{item:'dragon_bones',     itemName:'Dragon bones',      chance:1.00, min:1,max:1,   notable:true},
              {item:'coins',            itemName:'Coins',             chance:1.00, min:250,max:900,notable:false},
-             {item:'black_dhide',      itemName:'Black dragonhide',  chance:1.00, min:1,max:1,   notable:true},
+             {item:'black_dragonhide',      itemName:'Black dragonhide',  chance:1.00, min:1,max:1,   notable:true},
              {item:'dragon_arrowhead', itemName:'Dragon arrowhead',  chance:0.50, min:8,max:15,  notable:false},
              {item:'gold_charm',       itemName:'Gold charm',        chance:0.14, min:1,max:1,   notable:false},
              {item:'green_charm',      itemName:'Green charm',       chance:0.05, min:1,max:1,   notable:false},
              {item:'crimson_charm',    itemName:'Crimson charm',     chance:0.03, min:1,max:1,   notable:true},
              {item:'blue_charm',       itemName:'Blue charm',        chance:0.02, min:1,max:1,   notable:true},
-             {item:'cut_diamond',      itemName:'Diamond',           chance:0.03, min:1,max:1,   notable:false},
+             {item:'diamond',      itemName:'Diamond',           chance:0.03, min:1,max:1,   notable:false},
              {item:'death_rune',        itemName:'Death rune',        chance:0.05, min:3,max:8,   notable:false},
              {item:'black_dhide_vambs', itemName:'Black dhide vambs', chance:0.06, min:1,max:1,   notable:false},
              {item:'black_dhide_chaps', itemName:'Black dhide chaps', chance:0.03, min:1,max:1,   notable:false},
@@ -2366,7 +2366,7 @@ const ACTIONS = {
              {item:'green_charm',      itemName:'Green charm',       chance:0.05, min:1,  max:1,    notable:false},
              {item:'crimson_charm',    itemName:'Crimson charm',     chance:0.035,min:1,  max:1,    notable:false},
              {item:'blue_charm',       itemName:'Blue charm',        chance:0.02, min:1,  max:1,    notable:true},
-             {item:'cut_dragonstone',  itemName:'Dragonstone',       chance:0.025,min:1,  max:1,    notable:false},
+             {item:'dragonstone',  itemName:'Dragonstone',       chance:0.025,min:1,  max:1,    notable:false},
              {item:'blood_rune',       itemName:'Blood rune',        chance:0.05, min:3,  max:8,    notable:false},
              {item:'gold_bar',          itemName:'Gold bar',          chance:0.04, min:1,  max:2,    notable:false},
              {item:'royal_dhide_vambs', itemName:'Royal dhide vambs', chance:0.04, min:1,  max:1,    notable:false},
@@ -2476,7 +2476,7 @@ const ACTIONS = {
              {item:'green_charm',  itemName:'Green charm',  chance:0.04, min:1,max:1, notable:false},
              {item:'crimson_charm',itemName:'Crimson charm',chance:0.03, min:1,max:1, notable:true},
              {item:'hound_pelt',   itemName:'Crimson hound pelt',chance:0.007,min:1,max:1,notable:true},
-             {item:'coal_ore',     itemName:'Coal ore',     chance:0.06, min:1,max:3, notable:false},
+             {item:'coal',     itemName:'Coal',     chance:0.06, min:1,max:3, notable:false},
              {item:'fire_rune',     itemName:'Fire rune',     chance:0.05, min:3,max:8, notable:false},
              {item:'leather_body',  itemName:'Leather body',  chance:0.04, min:1,max:1, notable:false},
              {item:'mithril_arrow', itemName:'Mithril arrow', chance:0.05, min:5,max:12,notable:false},
@@ -2536,7 +2536,7 @@ const ACTIONS = {
       {item:'crimson_charm', itemName:'Crimson charm', chance:0.03,  min:1,  max:1,   notable:false},
       {item:'blue_charm',    itemName:'Blue charm',    chance:0.016, min:1,  max:1,   notable:false},
       {item:'grit_crystal',  itemName:'Grit crystal',  chance:0.006, min:1,  max:1,   notable:true},
-      {item:'rune_ore',      itemName:'Runite ore',    chance:0.04,  min:1,  max:2,   notable:false},
+      {item:'runite_ore',      itemName:'Runite ore',    chance:0.04,  min:1,  max:2,   notable:false},
       {item:'uncut_dragonstone',itemName:'Uncut dragonstone',chance:0.02,min:1,max:1, notable:false},
       {item:'leather_body',    itemName:'Leather body',    chance:0.04, min:1, max:1,  notable:false},
       {item:'adamant_arrow',   itemName:'Adamant arrow',   chance:0.04, min:5, max:12, notable:false},
@@ -2583,7 +2583,7 @@ const ACTIONS = {
              {item:'pet_baby_mole',   itemName:'Baby Mole',          chance:0.002,min:1,max:1, notable:true},
              {item:'ironwort_seed',   itemName:'Ironwort seed',      chance:0.20, min:1,max:3, notable:false},
              {item:'shimmerleaf_seed',itemName:'Shimmerleaf seed',   chance:0.10, min:1,max:2, notable:false},
-             {item:'coal_ore',        itemName:'Coal ore',           chance:0.15, min:2,max:5,  notable:false},
+             {item:'coal',        itemName:'Coal',           chance:0.15, min:2,max:5,  notable:false},
              {item:'leather_body',    itemName:'Leather body',       chance:0.15, min:1,max:1,  notable:false},
              {item:'leather_chaps',   itemName:'Leather chaps',      chance:0.12, min:1,max:1,  notable:false},
              {item:'cooked_salmon',   itemName:'Cooked salmon',      chance:0.15, min:2,max:4,  notable:false}]},
@@ -2781,7 +2781,7 @@ const ACTIONS = {
         {item:'green_charm',         itemName:'Green charm',         chance:0.06,  min:1, max:1,    notable:false},
         {item:'crimson_charm',       itemName:'Crimson charm',       chance:0.04,  min:1, max:1,    notable:true},
         {item:'blue_charm',          itemName:'Blue charm',          chance:0.02,  min:1, max:1,    notable:true},
-        {item:'rune_ore',            itemName:'Runite ore',          chance:0.15,  min:1, max:3,    notable:false},
+        {item:'runite_ore',            itemName:'Runite ore',          chance:0.15,  min:1, max:3,    notable:false},
         {item:'death_rune',          itemName:'Death rune',          chance:0.20,  min:10,max:25,   notable:false},
         {item:'soul_rune',           itemName:'Soul rune',           chance:0.15,  min:5, max:15,   notable:false},
         {item:'adamant_bar',         itemName:'Adamant bar',         chance:0.20,  min:2, max:5,    notable:false},
@@ -3832,9 +3832,9 @@ const ITEM_STATS = {
   soul_fragment:  {desc:'A shard of trapped spiritual energy. Used in high-tier Summoning.'},
   stone_fragment: {desc:'A fragment of living stone. Used in Summoning.'},
   shadow_shard:   {desc:'A shard from the shadow realm. Used in Summoning.'},
-  crystal_shard:  {desc:'A crystallised mana shard. Used in high-tier Summoning.'},
-  t99_tool_charm: {desc:'A gleaming tool charm imbued with skill mastery. Unlocks a powerful familiar.'},
-  t100_tool_charm:{desc:'A perfect tool charm radiating raw mastery. Unlocks the most powerful familiar.'},
+  crystal_shard:  {desc:'A crystallised mana shard pickpocketed from elves. Prized by collectors.'},
+  t99_tool_charm: {desc:'A gleaming tool charm imbued with skill mastery. Upgrades an axe or pickaxe to T99. Bought in the Legacy Exchange.'},
+  t100_tool_charm:{desc:'A perfect tool charm radiating raw mastery. Upgrades an axe or pickaxe to T100. Bought in the Legacy Exchange.'},
   // Impling jars
   baby_impling_jar:     {desc:'A jar containing a baby impling. Open for rewards.'},
   earth_impling_jar:    {desc:'A jar containing an earth impling. Open for rewards.'},
@@ -3962,7 +3962,7 @@ const DG_SHOP = [
   { id:'ring_of_kinship',   name:'Ring of Kinship',       desc:'Grants a Ring of Kinship — a legendary dungeoneering ring (+8 Attack, +8 Defence).',       cost:2500 },
   // Repeatable consumables
   { id:'charm_cask',        name:'Charm Cask',            desc:'Instantly grants 50 gold, 25 green, 10 crimson, and 5 blue charms.',                       cost:150,  repeatable:true },
-  { id:'supply_cache',      name:'Dungeon Supply Cache',  desc:'Grants 100 dragon bones, 500 rune essence, and 5 torstol seeds.',                          cost:500,  repeatable:true },
+  { id:'supply_cache',      name:'Dungeon Supply Cache',  desc:'Grants 100 dragon bones, 500 rune essence, and 5 crimsonherb seeds.',                          cost:500,  repeatable:true },
   { id:'mysterious_geode',  name:'Mysterious Geode',      desc:'Grants 1 metamorphic geode. Open it for gems, uncut dragonstone, or a rare hydrix.',       cost:600,  repeatable:true },
 ];
 
@@ -3980,6 +3980,9 @@ const LEGACY_SHOP = [
   { id:'legacy_pet',        name:'Fragment Familiar',    desc:'Unlock Fragment Sprite — a pet that grants +0.25% Legacy Shard drop chance.', cost:500 },
   { id:'legacy_doubler',    name:'Shard Magnet',         desc:'Doubles the Legacy Shard drop chance permanently (0.5% → 1.0%).',            cost:1000},
   { id:'legacy_ultimate',   name:'Ancient Amplifier',    desc:'+5% XP, +5% speed, and +2% drop rate to all skills permanently.',           cost:2000},
+  // Repeatable item purchases — the only source of T99/T100 tool charms
+  { id:'legacy_t99_charm',  name:'T99 Upgrade Charm',    desc:'One charm — upgrades a Woodcutting axe or Mining pickaxe to T99 (level 99).',   cost:100, repeatable:true, grants:{id:'t99_tool_charm',  name:'T99 upgrade charm'}},
+  { id:'legacy_t100_charm', name:'T100 Upgrade Charm',   desc:'One charm — upgrades a Woodcutting axe or Mining pickaxe to T100 (level 100).', cost:250, repeatable:true, grants:{id:'t100_tool_charm', name:'T100 upgrade charm'}},
 ];
 
 const FOOD_HEALS = {
@@ -4895,7 +4898,7 @@ function buyDgUpgrade(id){
   } else if (id === 'supply_cache'){
     grantItem('dragon_bones',   'Dragon bones',   100);
     grantItem('rune_essence',   'Rune essence',   500);
-    grantItem('torstol_seed',   'Torstol seed',     5);
+    grantItem('crimsonherb_seed', 'Crimsonherb seed',     5);
   } else if (id === 'mysterious_geode'){
     grantItem('metamorphic_geode', 'Metamorphic geode', 1);
   } else if (id === 'ring_of_kinship'){
@@ -6567,7 +6570,7 @@ function completeAction(action, silent){
       $('pkTimer').textContent = '15';
       log(`⚔️ A PKer spotted you at the altar! You have 15s to roll.`);
     }
-    if (!silent) checkBonusDrop(skillId, action);
+    if (!silent) checkBonusDrop(skillId, action); else rollSkillPet(skillId, action);
     return;
   }
   // Archaeology: pick random artifact from site, track collection, grant XP
@@ -6580,7 +6583,7 @@ function completeAction(action, silent){
     if (prev >= artifact.needed){
       grantXp('archaeology', artifact.xp * 1.1, silent);
       if (!silent) log(`🏺 Extra ${artifact.name} — +10% XP`);
-      if (!silent) checkBonusDrop(skillId, action);
+      if (!silent) checkBonusDrop(skillId, action); else rollSkillPet(skillId, action);
       return;
     }
     // Progressive success chance: 75% at 0/needed → 25% at (needed-1)/needed
@@ -6634,7 +6637,7 @@ function completeAction(action, silent){
         grantXp('archaeology', artifact.xp, silent);
       }
     }
-    if (!silent) checkBonusDrop(skillId, action);
+    if (!silent) checkBonusDrop(skillId, action); else rollSkillPet(skillId, action);
     return;
   }
   // Failure mechanics (cooking burn, fletching splinter, divination transmute fail)
@@ -6799,7 +6802,7 @@ function completeAction(action, silent){
       if (!silent) log('🦝 Raccoon: sleight of hand — stole twice!');
     }
     grantXp('thieving', action.xp, silent);
-    if (!silent) checkBonusDrop(skillId, action);
+    if (!silent) checkBonusDrop(skillId, action); else rollSkillPet(skillId, action);
     return;
   }
   // Agility: scaled XP for wilderness, coin reward per lap, crystal seed for Crystal course, PKer encounter trigger
@@ -6827,7 +6830,7 @@ function completeAction(action, silent){
     grantXp('agility', xp, silent);
     // Nimble Cat: each Agility action grants 30 Constitution XP
     if (state.equipment?.pet === 'pet_nimble_cat') grantXp('constitution', 30, silent);
-    if (!silent) checkBonusDrop(skillId, action);
+    if (!silent) checkBonusDrop(skillId, action); else rollSkillPet(skillId, action);
     return;
   }
   // Combat: multi-skill XP distribution + loot drops
@@ -6875,7 +6878,7 @@ function completeAction(action, silent){
         if (!silent && drop.notable) log(`+${qty} ${drop.itemName}`);
       }
     }
-    if (!silent) checkBonusDrop(skillId, action);
+    if (!silent) checkBonusDrop(skillId, action); else rollSkillPet(skillId, action);
     // Goblin pickpocket (goblin_ring): 5% chance to pickpocket bonus coins
     const _gpPct = getJewelryBonus('goblin_pickpocket', null);
     if (_gpPct > 0 && Math.random() < _gpPct){
@@ -7010,8 +7013,8 @@ function completeAction(action, silent){
     if (state.equipment?.pet === 'pet_dungeon_rat' && Math.random() < 0.03){
       grantItem('dragon_bones','Dragon bones',10);
       grantItem('rune_essence','Rune essence',50);
-      grantItem('torstol_seed','Torstol seed',1);
-      if (!silent) log("🐀 Lil' Lubi' sniffs out a hidden stash! (+10 Dragon bones, +50 Rune essence, +1 Torstol seed)");
+      grantItem('crimsonherb_seed', 'Crimsonherb seed',1);
+      if (!silent) log("🐀 Lil' Lubi' sniffs out a hidden stash! (+10 Dragon bones, +50 Rune essence, +1 Crimsonherb seed)");
     }
     // Dungeoneering cape: Jack of All Trades — 100 XP to every other skill
     const _jotXp = getCapeBonus('dg_all_skills_xp', null);
@@ -7084,10 +7087,49 @@ function completeAction(action, silent){
       return;
     }
   }
-  if (!silent) checkBonusDrop(skillId, action);
+  if (!silent) checkBonusDrop(skillId, action); else rollSkillPet(skillId, action);
 }
 
-function checkBonusDrop(skillId, action){
+// A floor is one long action, so the DG pet rolls per floor at a rate scaled to floor length
+const DG_PET_CHANCE = { small_floor: 1/250, large_floor: 1/125, hardmode_floor: 1/50 };
+function rollSkillPet(skillId, action){
+  // Skilling pets — 1/5000 per action (0.0002); only if not already owned/equipped.
+  // Runs online (via checkBonusDrop) and during offline catch-up.
+  const _tryPet = (id, name, icon, msg, chance = 0.0002) => {
+    if ((state.inventory[id] || 0) === 0 && state.equipment?.pet !== id && Math.random() < chance){
+      grantItem(id, name, 1);
+      logCollectionDrop('skilling_pets', id, 1);
+      log(`${icon} ${msg}`);
+    }
+  };
+  if (skillId === 'woodcutting') _tryPet('pet_beaver',       'Beaver',       '🦫', 'A beaver follows you home!');
+  if (skillId === 'mining')      _tryPet('pet_rock_golem',   'Rock Golem',   '🪨', 'A tiny rock golem emerges from the ore!');
+  if (skillId === 'fishing')     _tryPet('pet_tiny_kraken',  'Tiny Kraken',  '🦑', 'A tiny kraken latches onto your line!');
+  if (skillId === 'hunter')      _tryPet('pet_gecko',        'Gecko',        '🦎', 'A gecko leaps into your trap!');
+  if (skillId === 'divination')  _tryPet('pet_wisp',         'Memory Wisp',  '💫', 'A wisp chooses you as its anchor!');
+  if (skillId === 'crafting')    _tryPet('pet_crafting_imp', 'Crafting Imp', '🎭', 'An imp takes an interest in your craft!');
+  if (skillId === 'fletching')   _tryPet('pet_robin',        'Robin',        '🐦', 'A robin lands on your fletcher!');
+  if (skillId === 'smithing')    _tryPet('pet_forge_sprite', 'Forge Sprite', '🌋', 'A sprite leaps from the forge!');
+  if (skillId === 'cooking')     _tryPet('pet_chef_mouse',   'Chef Mouse',   '🐭', 'A mouse steals a taste and decides to stay!');
+  if (skillId === 'firemaking')  _tryPet('pet_fire_sprite',  'Fire Sprite',  '🕯️', 'A fire sprite dances from the flames!');
+  if (skillId === 'runecrafting')_tryPet('pet_rune_sprite',  'Rune Sprite',  '🔮', 'A rune sprite crystallises before you!');
+  if (skillId === 'construction')_tryPet('pet_chisel_gnome', 'Chisel Gnome', '🪵', 'A gnome inspects your craftsmanship!');
+  if (skillId === 'herblore')    _tryPet('pet_herb_frog',    'Herb Frog',    '🐸', 'A frog hops out of the herbs!');
+  if (skillId === 'melee')       _tryPet('pet_tiny_warrior', 'Tiny Warrior', '⚔️', 'A tiny warrior salutes your combat!');
+  if (skillId === 'defence')     _tryPet('pet_shield_crab',  'Shield Crab',  '🦀', 'A shield crab scuttles to your side!');
+  if (skillId === 'constitution')_tryPet('pet_blood_sprite', 'Blood Sprite', '❤️', 'A blood sprite takes a liking to you!');
+  if (skillId === 'ranged')      _tryPet('pet_golden_eagle', 'Golden Eagle', '🦅', 'A golden eagle swoops down!');
+  if (skillId === 'magic')       _tryPet('pet_magic_owl',    'Magic Owl',    '🦉', 'A magic owl perches on your staff!');
+  if (skillId === 'prayer')      _tryPet('pet_divine_lamb',  'Divine Lamb',  '🐑', 'A divine lamb nuzzles your offering!');
+  if (skillId === 'summoning')   _tryPet('pet_mini_familiar','Mini Familiar','🌀', 'A miniature familiar bonds with you!');
+  if (skillId === 'agility')     _tryPet('pet_nimble_cat',   'Nimble Cat',   '🐱', 'A nimble cat matches your every move!');
+  if (skillId === 'thieving')    _tryPet('pet_raccoon',      'Raccoon',      '🦝', 'A raccoon picks your pocket back!');
+  if (skillId === 'slayer')      _tryPet('pet_imp',          'Imp',          '👺', 'An imp decides you are scary enough to follow!');
+  if (skillId === 'dungeoneering')_tryPet('pet_dungeon_rat', "Lil' Lubi'",   '🐀', "Lil' Lubi' scurries out of the darkness!", DG_PET_CHANCE[action?.id] ?? 0.0002);
+  if (skillId === 'archaeology') _tryPet('pet_dig_sprite',   'Dig Sprite',   '🏺', 'A sprite drifts from the excavation!');
+}
+
+function checkBonusDrop(skillId, action, silent = false){
   // Mining: ore shatter (stone_amulet) — 5% chance 5× ore
   if (skillId === 'mining' && Math.random() < getJewelryBonus('ore_shatter', null)){
     grantItem(action.item, action.itemName, 4); // +4 extra (already got 1 from main grant)
@@ -7096,9 +7138,9 @@ function checkBonusDrop(skillId, action){
   // Mining: ore_upgrade (depth_ring) — 6% chance to receive next-tier ore
   if (skillId === 'mining' && Math.random() < getJewelryBonus('ore_upgrade', null)){
     const _oreTiers = {
-      copper_ore:['iron_ore','Iron ore'], iron_ore:['coal_ore','Coal ore'],
-      coal_ore:['gold_ore','Gold ore'],   gold_ore:['mithril_ore','Mithril ore'],
-      mithril_ore:['adamantite_ore','Adamantite ore'], adamantite_ore:['rune_ore','Runite ore'],
+      copper_ore:['iron_ore','Iron ore'], iron_ore:['coal','Coal'],
+      coal:['gold_ore','Gold ore'],   gold_ore:['mithril_ore','Mithril ore'],
+      mithril_ore:['adamantite_ore','Adamantite ore'], adamantite_ore:['runite_ore','Runite ore'],
     };
     const _up = _oreTiers[action.item];
     if (_up){ grantItem(_up[0], _up[1], 1); if (!silent) log(`⛏️ Ore Sense! Upgraded to ${_up[1]}.`); }
@@ -7249,39 +7291,7 @@ function checkBonusDrop(skillId, action){
     if (!silent) log(`🐺 The apex phantom drops a fang! (Phantom fang)`);
   }
 
-  // Skilling pets — 1/5000 per action (0.0002); only if not already owned/equipped
-  const _tryPet = (id, name, icon, msg) => {
-    if ((state.inventory[id] || 0) === 0 && state.equipment?.pet !== id && Math.random() < 0.0002){
-      grantItem(id, name, 1);
-      logCollectionDrop('skilling_pets', id, 1);
-      log(`${icon} ${msg}`);
-    }
-  };
-  if (skillId === 'woodcutting') _tryPet('pet_beaver',       'Beaver',       '🦫', 'A beaver follows you home!');
-  if (skillId === 'mining')      _tryPet('pet_rock_golem',   'Rock Golem',   '🪨', 'A tiny rock golem emerges from the ore!');
-  if (skillId === 'fishing')     _tryPet('pet_tiny_kraken',  'Tiny Kraken',  '🦑', 'A tiny kraken latches onto your line!');
-  if (skillId === 'hunter')      _tryPet('pet_gecko',        'Gecko',        '🦎', 'A gecko leaps into your trap!');
-  if (skillId === 'divination')  _tryPet('pet_wisp',         'Memory Wisp',  '💫', 'A wisp chooses you as its anchor!');
-  if (skillId === 'crafting')    _tryPet('pet_crafting_imp', 'Crafting Imp', '🎭', 'An imp takes an interest in your craft!');
-  if (skillId === 'fletching')   _tryPet('pet_robin',        'Robin',        '🐦', 'A robin lands on your fletcher!');
-  if (skillId === 'smithing')    _tryPet('pet_forge_sprite', 'Forge Sprite', '🌋', 'A sprite leaps from the forge!');
-  if (skillId === 'cooking')     _tryPet('pet_chef_mouse',   'Chef Mouse',   '🐭', 'A mouse steals a taste and decides to stay!');
-  if (skillId === 'firemaking')  _tryPet('pet_fire_sprite',  'Fire Sprite',  '🕯️', 'A fire sprite dances from the flames!');
-  if (skillId === 'runecrafting')_tryPet('pet_rune_sprite',  'Rune Sprite',  '🔮', 'A rune sprite crystallises before you!');
-  if (skillId === 'construction')_tryPet('pet_chisel_gnome', 'Chisel Gnome', '🪵', 'A gnome inspects your craftsmanship!');
-  if (skillId === 'herblore')    _tryPet('pet_herb_frog',    'Herb Frog',    '🐸', 'A frog hops out of the herbs!');
-  if (skillId === 'melee')       _tryPet('pet_tiny_warrior', 'Tiny Warrior', '⚔️', 'A tiny warrior salutes your combat!');
-  if (skillId === 'defence')     _tryPet('pet_shield_crab',  'Shield Crab',  '🦀', 'A shield crab scuttles to your side!');
-  if (skillId === 'constitution')_tryPet('pet_blood_sprite', 'Blood Sprite', '❤️', 'A blood sprite takes a liking to you!');
-  if (skillId === 'ranged')      _tryPet('pet_golden_eagle', 'Golden Eagle', '🦅', 'A golden eagle swoops down!');
-  if (skillId === 'magic')       _tryPet('pet_magic_owl',    'Magic Owl',    '🦉', 'A magic owl perches on your staff!');
-  if (skillId === 'prayer')      _tryPet('pet_divine_lamb',  'Divine Lamb',  '🐑', 'A divine lamb nuzzles your offering!');
-  if (skillId === 'summoning')   _tryPet('pet_mini_familiar','Mini Familiar','🌀', 'A miniature familiar bonds with you!');
-  if (skillId === 'agility')     _tryPet('pet_nimble_cat',   'Nimble Cat',   '🐱', 'A nimble cat matches your every move!');
-  if (skillId === 'thieving')    _tryPet('pet_raccoon',      'Raccoon',      '🦝', 'A raccoon picks your pocket back!');
-  if (skillId === 'slayer')      _tryPet('pet_imp',          'Imp',          '👺', 'An imp decides you are scary enough to follow!');
-  if (skillId === 'dungeoneering')_tryPet('pet_dungeon_rat', "Lil' Lubi'",   '🐀', "Lil' Lubi' scurries out of the darkness!");
-  if (skillId === 'archaeology') _tryPet('pet_dig_sprite',   'Dig Sprite',   '🏺', 'A sprite drifts from the excavation!');
+  rollSkillPet(skillId, action);
 
   // Clue scrolls — 1/1000 per action; tier based on action level requirement
   if (Math.random() < 0.001){
@@ -7836,10 +7846,10 @@ function renderShop(){
     el.appendChild(shardsHdr);
     const desc = document.createElement('div');
     desc.style.cssText = 'font-size:12px;color:var(--dim);margin-bottom:14px;';
-    desc.textContent = 'Legacy Shards drop from any skill action at level 70+. Spend them here for permanent upgrades.';
+    desc.textContent = 'Legacy Shards drop from any skill action at level 70+. Spend them here for permanent upgrades and T99/T100 tool charms.';
     el.appendChild(desc);
     LEGACY_SHOP.forEach(item => {
-      const owned = !!state.upgrades?.[item.id];
+      const owned = !item.repeatable && !!state.upgrades?.[item.id];
       const canAfford = shards >= item.cost;
       const card = document.createElement('div');
       card.className = 'upgrade-tier' + (owned ? ' equipped' : '');
@@ -8570,10 +8580,16 @@ function renderSettings(){
 
 function buyLegacyUpgrade(id){
   const item = LEGACY_SHOP.find(i => i.id === id);
-  if (!item || state.upgrades?.[id]) return;
+  if (!item || (!item.repeatable && state.upgrades?.[id])) return;
   const have = state.inventory['legacy_shard'] || 0;
   if (have < item.cost){ log(`Need ${item.cost.toLocaleString()} Legacy Shards.`); return; }
   state.inventory['legacy_shard'] = have - item.cost;
+  if (item.grants){
+    grantItem(item.grants.id, item.grants.name, 1);
+    log(`Purchased: ${item.grants.name}!`);
+    render(); renderShop();
+    return;
+  }
   if (id === 'legacy_pet') grantItem('pet_fragment_sprite', 'Fragment Sprite', 1);
   if (!state.upgrades) state.upgrades = {};
   state.upgrades[id] = true;
@@ -9763,9 +9779,16 @@ function init(){
   // Copyright rename migration — old RS-specific IDs → new names
   const _itemRenames = { bandos_chestplate:'warlord_chestplate', saradomin_sword:'celestial_sword',
     torva_platebody:'ancient_platebody', kbd_heads:'void_drake_head',
-    map_to_tavia:'map_to_the_deep', tavias_rod:'abyssal_rod' };
+    map_to_tavia:'map_to_the_deep', tavias_rod:'abyssal_rod',
+    // Cut-gem ID fix — mob drops used cut_* IDs that recipes never accepted
+    cut_sapphire:'sapphire', cut_emerald:'emerald', cut_ruby:'ruby', cut_diamond:'diamond',
+    cut_dragonstone:'dragonstone', cut_onyx:'onyx', cut_hydrix:'hydrix',
+    // Drop-table ID fixes — these IDs didn't match what Mining/Smithing/Crafting use
+    coal_ore:'coal', rune_ore:'runite_ore',
+    green_dhide:'green_dragonhide', blue_dhide:'blue_dragonhide', black_dhide:'black_dragonhide' };
   for (const [old, nw] of Object.entries(_itemRenames)){
     if (state.inventory[old]){ state.inventory[nw]=(state.inventory[nw]||0)+state.inventory[old]; delete state.inventory[old]; }
+    if (state.itemNames?.[old]){ if (!state.itemNames[nw]) state.itemNames[nw]=state.itemNames[old]; delete state.itemNames[old]; }
     if (state.equipment) for (const slot of Object.keys(state.equipment)) if (state.equipment[slot]===old) state.equipment[slot]=nw;
   }
   const _clogRenames = { boss_kbd:'boss_void_dragon', boss_dag_kings:'boss_deep_kings',
