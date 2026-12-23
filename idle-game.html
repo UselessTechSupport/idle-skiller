@@ -1304,7 +1304,7 @@ const SELL_PRICES = {
   adamant_crossbow_u:1000, mahogany_crossbow_u:1400, rune_crossbow_u:2000,
   dragon_crossbow_u:3200, elder_crossbow_u:5500, superior_crossbow_u:9000,
   burnt_food:15,
-  oak_chair:400, teak_table:1200, mahogany_throne:2500, yew_bookcase:4000,
+  wooden_stool:40, oak_chair:400, teak_table:1200, mahogany_throne:2500, yew_bookcase:4000,
   magic_wardrobe:6500, ornate_altar:10000, eternal_throne:18000,
   // Arrows
   bronze_arrow:8, iron_arrow:18, steel_arrow:35,
@@ -2110,6 +2110,7 @@ const ACTIONS = {
     {id:'make_magic_plank',    name:'Make magic plank',    label:'Planks made', levelReq:75, xp:576,  ticks:8,  item:'magic_plank',    itemName:'Magic plank',    ingredients:[{item:'magic_logs',         count:1, name:'Magic logs'}]},
     {id:'make_elder_plank',    name:'Make elder plank',    label:'Planks made', levelReq:85, xp:902,  ticks:10, item:'elder_plank',    itemName:'Elder plank',    ingredients:[{item:'elder_logs',         count:1, name:'Elder logs'}]},
     {id:'make_eternal_plank',  name:'Make eternal plank',  label:'Planks made', levelReq:95, xp:1320, ticks:12, item:'eternal_plank',  itemName:'Eternal plank',  ingredients:[{item:'eternal_magic_logs', count:1, name:'Eternal magic logs'}]},
+    {id:'wooden_stool',      name:'Wooden stool',      category:'Furniture', label:'Furniture built', levelReq:1,  xp:55,   ticks:3,  item:'wooden_stool',      itemName:'Wooden stool',      ingredients:[{item:'plank',          count:2, name:'Plank'}]},
     {id:'oak_chair',         name:'Oak chair',         category:'Furniture', label:'Furniture built', levelReq:20, xp:140,  ticks:4,  item:'oak_chair',         itemName:'Oak chair',         ingredients:[{item:'oak_plank',      count:2, name:'Oak plank'}]},
     {id:'teak_table',        name:'Teak table',        category:'Furniture', label:'Furniture built', levelReq:40, xp:360,  ticks:5,  item:'teak_table',        itemName:'Teak table',        ingredients:[{item:'teak_plank',     count:3, name:'Teak plank'}]},
     {id:'mahogany_throne',   name:'Mahogany throne',   category:'Furniture', label:'Furniture built', levelReq:55, xp:680,  ticks:6,  item:'mahogany_throne',   itemName:'Mahogany throne',   ingredients:[{item:'mahogany_plank', count:3, name:'Mahogany plank'}]},
@@ -2869,6 +2870,7 @@ const SUMMONING_POUCHES = [
   {id:'abyssal_lurker_pouch',  name:'Void Lurker pouch',     icon:'👁', category:'Familiars',       levelReq:62, xp:204,   consumeXp:10.3, ticks:4, item:'abyssal_lurker_pouch',  itemName:'Void Lurker pouch',     effectType:'speed_pct',     effectValue:0.08, affectedSkills:['runecrafting'],          effectLabel:'+8% Runecrafting speed',   ingredients:[{item:'crimson_charm',count:1,name:'Crimson charm'},{item:'rune_essence', count:1,name:'Rune essence'}]},
   {id:'steel_titan_pouch',     name:'Steel titan pouch',     icon:'🤖', category:'Familiars',       levelReq:64, xp:216,   consumeXp:10.4, ticks:4, item:'steel_titan_pouch',     itemName:'Steel titan pouch',     effectType:'attack_pct',    effectValue:0.08, affectedSkills:['melee','ranged','magic'], effectLabel:'+8% combat accuracy',      ingredients:[{item:'crimson_charm',count:1,name:'Crimson charm'},{item:'steel_bar',    count:1,name:'Steel bar'}]},
   {id:'spirit_dagannoth_pouch',name:'Spirit Shark pouch',    icon:'🦈', category:'Familiars',       levelReq:74, xp:281,   consumeXp:13.5, ticks:4, item:'spirit_dagannoth_pouch',itemName:'Spirit Shark pouch',    effectType:'xp_pct',        effectValue:0.08, affectedSkills:null,                      effectLabel:'+8% all XP',               ingredients:[{item:'crimson_charm',count:1,name:'Crimson charm'},{item:'raw_shark',    count:1,name:'Raw shark'}]},
+  {id:'crystal_sprite_pouch',  name:'Crystal sprite pouch',  icon:'💠', category:'Familiars',       levelReq:86, xp:370,   consumeXp:18.5, ticks:4, item:'crystal_sprite_pouch',  itemName:'Crystal sprite pouch',  effectType:'xp_pct',        effectValue:0.10, affectedSkills:['thieving','agility'],  effectLabel:'+10% Thieving & Agility XP', ingredients:[{item:'blue_charm',   count:1,name:'Blue charm'},   {item:'crystal_shard', count:2,name:'Crystal shard'}]},
   // Undead Familiars (lv 80+)
   {id:'revenant_goblin_pouch', name:'Revenant goblin pouch', icon:'💀', category:'Undead Familiars',levelReq:80, xp:324,   consumeXp:15.8, ticks:4, item:'revenant_goblin_pouch', itemName:'Revenant goblin pouch', effectType:'drop_rate_pct', effectValue:0.12, affectedSkills:[],                        effectLabel:'+12% Drop rate',           ingredients:[{item:'blue_charm',   count:1,name:'Blue charm'},   {item:'bones',        count:1,name:'Bones'}]},
   {id:'revenant_imp_pouch',    name:'Revenant imp pouch',    icon:'👿', category:'Undead Familiars',levelReq:84, xp:353,   consumeXp:17.7, ticks:4, item:'revenant_imp_pouch',    itemName:'Revenant imp pouch',    effectType:'hp_regen_mult',  effectValue:0.50, affectedSkills:[],                        effectLabel:'+50% HP regen rate',       ingredients:[{item:'blue_charm',   count:1,name:'Blue charm'},   {item:'big_bones',    count:1,name:'Big bones'}]},
@@ -3506,6 +3508,7 @@ const ITEM_STATS = {
   phoenix_feather:  { desc:'An iridescent feather that never burns. Used in fletching phoenix arrows.' },
   phoenix_arrow:    { desc:'Arrows tipped with phoenix feathers. Scorching on impact.' },
   phoenix_bow:      { range:72, attackInterval:5, damageMult:1.12, desc:'A powerful bow strung with phoenix sinew. Ignites with each shot.' },
+  wooden_stool:     { desc:'A simple wooden stool. Sell it or keep it.' },
   oak_chair:        { desc:'A sturdy oak chair. Sell it or keep it.' },
   teak_table:       { desc:'A finely crafted teak dining table.' },
   mahogany_throne:  { desc:'An imposing mahogany throne fit for a lord.' },
@@ -3796,7 +3799,7 @@ const ITEM_STATS = {
   soul_fragment:  {desc:'A shard of trapped spiritual energy. Used in high-tier Summoning.'},
   stone_fragment: {desc:'A fragment of living stone. Used in Summoning.'},
   shadow_shard:   {desc:'A shard from the shadow realm. Used in Summoning.'},
-  crystal_shard:  {desc:'A crystallised mana shard pickpocketed from elves. Prized by collectors.'},
+  crystal_shard:  {desc:'A crystallised mana shard pickpocketed from elves. Used to make Crystal sprite pouches (Summoning).'},
   t99_tool_charm: {desc:'A gleaming tool charm imbued with skill mastery. Upgrades an axe or pickaxe to T99. Bought in the Legacy Exchange.'},
   t100_tool_charm:{desc:'A perfect tool charm radiating raw mastery. Upgrades an axe or pickaxe to T100. Bought in the Legacy Exchange.'},
   // Impling jars
