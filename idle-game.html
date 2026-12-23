@@ -1125,6 +1125,7 @@ const ARCH_SITES = [
   { id:'shadowfen', name:'Shadowfen Site', levelReq:55, earlyChance:0.0160, category:'Shadowfen' },
   { id:'frostspire',    name:'Frostspire Cavern',          levelReq:75, earlyChance:0.0140, category:'Frozen Wastes' },
   { id:'highstone',    name:'Highstone Ruins',         levelReq:95, earlyChance:0.0100, category:'Upper Reaches' },
+  { id:'observatory',  name:'Sunken Observatory',      levelReq:110, earlyChance:0.0080, category:'Drowned Coast' },
 ];
 
 const ARCH_ARTIFACTS = [
@@ -1152,6 +1153,10 @@ const ARCH_ARTIFACTS = [
   { id:'dragonkin_rune', name:'Dragonkin Rune',             siteId:'highstone',    xp:18000, needed:3, bonusType:'all_xp',             bonusVal:0.03, perkName:'Dragonkin Power', perkDesc:'All XP +3%' },
   { id:'kethsi_stone',   name:'Highstone Relic',               siteId:'highstone',    xp:20000, needed:4, bonusType:'speed_thieving',     bonusVal:0.05, perkName:'Lost Technology', perkDesc:'Thieving 5% faster' },
   { id:'dim_seal',       name:'Dimensional Seal',           siteId:'highstone',    xp:22000, needed:5, bonusType:'xp_dungeoneering',   bonusVal:0.08, perkName:'Reality Anchor',  perkDesc:'Dungeoneering XP +8%' },
+  // Sunken Observatory
+  { id:'tide_clock',     name:'Orrery Tide-Clock',          siteId:'observatory',  xp:26000, needed:3, bonusType:'offline_hrs',        bonusVal:1,      perkName:'Patient Tides',   perkDesc:'Offline progress cap +1 hour' },
+  { id:'star_chart',     name:'Drowned Star Chart',         siteId:'observatory',  xp:28000, needed:4, bonusType:'shard_rate',         bonusVal:0.0025, perkName:'Guiding Stars',   perkDesc:'+0.25% Legacy Shard chance' },
+  { id:'deep_lens',      name:'Lens of the Deep',           siteId:'observatory',  xp:30000, needed:5, bonusType:'pet_chance',         bonusVal:0.25,   perkName:'Far Sight',       perkDesc:'Skilling pets 25% more likely' },
 ];
 
 const SLAYER_MASTERS = [
@@ -1194,7 +1199,7 @@ const SHOP_BUY_ITEMS = [
 const SELL_PRICES = {
   normal_logs:8, oak_logs:18, willow_logs:35, teak_logs:55,
   maple_logs:80, mahogany_logs:110, yew_logs:200, magic_logs:400,
-  elder_logs:650, eternal_magic_logs:1200,
+  elder_logs:650, eternal_magic_logs:1200, starbark_logs:2000,
   copper_ore:10, tin_ore:10, iron_ore:20, coal:30, silver_ore:45,
   gold_ore:70, mithril_ore:100, adamantite_ore:160, runite_ore:400,
   orichalcite_ore:600, drakolith_ore:800, necrite_ore:1000,
@@ -1208,7 +1213,7 @@ const SELL_PRICES = {
   uncut_sapphire:80, uncut_emerald:150, uncut_ruby:300, uncut_diamond:700,
   uncut_dragonstone:2500, uncut_onyx:15000, uncut_hydrix:150000,
   sapphire:150, emerald:280, ruby:560, diamond:1200, dragonstone:4000,
-  bones:15, big_bones:50, dragon_bones:200,
+  bones:15, big_bones:50, dragon_bones:200, void_bones:350,
   gold_charm:100, green_charm:400, crimson_charm:1200, blue_charm:4000,
   green_dragonhide:300, blue_dragonhide:600, red_dragonhide:1000, black_dragonhide:1600, royal_dragonhide:2400,
   larupia_fur:80, kebbit_fur:120, kyatt_fur:250,
@@ -1284,6 +1289,7 @@ const SELL_PRICES = {
   lesser_magic_potion:150,    magic_potion:400,    supreme_magic_potion:900,
   lesser_summoning_potion:150,summoning_potion:400, supreme_summoning_potion:900,
   lesser_prayer_potion:150,   prayer_potion:400,   supreme_prayer_potion:900,
+  gatherers_draught:1500,     artisans_tonic:3000, elixir_of_mastery:6000,
   chinchompa:400, red_chinchompa:700, black_chinchompa:1500,
   shortbow_u:50,     oak_shortbow_u:150,     willow_shortbow_u:300,     teak_shortbow_u:450,
   maple_shortbow_u:700, mahogany_shortbow_u:950, yew_shortbow_u:1800,   magic_shortbow_u:3500,
@@ -1389,6 +1395,7 @@ const ACTIONS = {
     {id:'magic_logs',         name:'Magic tree',         levelReq:80,  xp:1050,  ticks:13, item:'magic_logs',         itemName:'Magic logs'},
     {id:'elder_logs',         name:'Elder tree',         levelReq:90,  xp:1600,  ticks:16, item:'elder_logs',         itemName:'Elder logs'},
     {id:'eternal_magic_logs', name:'Eternal magic tree', levelReq:100, xp:2400,  ticks:20, item:'eternal_magic_logs', itemName:'Eternal magic logs'},
+    {id:'starbark_logs',     name:'Starbark tree',      levelReq:105, xp:3300,  ticks:24, item:'starbark_logs',      itemName:'Starbark logs'},
   ],
   // Mining. XP values maintain a clean XP/hr progression across tiers.
   mining: [
@@ -1519,6 +1526,7 @@ const ACTIONS = {
     {id:'burn_magic_logs',         name:'Burn magic logs',         label:'Magic logs burned',          levelReq:75,  xp:505,  ticks:7,  item:null, ingredients:[{item:'magic_logs',         count:1, name:'Magic logs'}]},
     {id:'burn_elder_logs',         name:'Burn elder logs',         label:'Elder logs burned',          levelReq:90,  xp:800,  ticks:8,  item:null, ingredients:[{item:'elder_logs',         count:1, name:'Elder logs'}]},
     {id:'burn_eternal_magic_logs', name:'Burn eternal magic logs', label:'Eternal magic logs burned',  levelReq:100, xp:1090, ticks:9,  item:null, ingredients:[{item:'eternal_magic_logs', count:1, name:'Eternal magic logs'}]},
+    {id:'burn_starbark_logs', name:'Burn starbark logs', label:'Starbark logs burned',  levelReq:105, xp:1450, ticks:10, item:null, ingredients:[{item:'starbark_logs', count:1, name:'Starbark logs'}]},
   ],
   cooking:[
     {id:'cook_shrimps',           name:'Cook shrimps',           label:'Shrimps cooked',           levelReq:1,  xp:30,  ticks:2, item:'cooked_shrimps',           itemName:'Cooked shrimps',           ingredients:[{item:'raw_shrimps',           count:1, name:'Raw shrimps'}]},
@@ -2046,6 +2054,9 @@ const ACTIONS = {
     {id:'brew_supreme_prayer',    name:'Supreme prayer potion',    label:'Potions brewed', category:'Prayer Potions',     levelReq:90, xp:300, ticks:3, item:'supreme_prayer_potion',    itemName:'Supreme prayer potion',    ingredients:[{item:'prayer_potion',            count:1, name:'Prayer potion'},          {item:'crimsonherb',     count:1, name:'Crimsonherb'}]},
     // Master Potions
     {id:'brew_master_combat', name:'Master combat potion', label:'Potions brewed', category:'Master Potions', levelReq:97, xp:2500, ticks:5, item:'master_combat_potion', itemName:'Master combat potion', ingredients:[{item:'supreme_attack_potion',count:1,name:'Supreme attack potion'},{item:'supreme_defence_potion',count:1,name:'Supreme defence potion'},{item:'supreme_ranging_potion',count:1,name:'Supreme ranging potion'},{item:'supreme_magic_potion',count:1,name:'Supreme magic potion'},{item:'burnt_food',count:1,name:'Burnt food'},{item:'divine_dust',count:1,name:'Divine dust'},{item:'wood_pulp',count:1,name:'Wood pulp'}]},
+    {id:'brew_gatherers_draught', name:"Gatherer's draught", label:'Potions brewed', category:'Skilling Potions', levelReq:102, xp:520,  ticks:4, item:'gatherers_draught', itemName:"Gatherer's draught", ingredients:[{item:'duskroot',count:2,name:'Duskroot'},{item:'vibrant_energy',count:20,name:'Vibrant energy'}]},
+    {id:'brew_artisans_tonic',    name:"Artisan's tonic",    label:'Potions brewed', category:'Skilling Potions', levelReq:110, xp:700,  ticks:4, item:'artisans_tonic',    itemName:"Artisan's tonic",    ingredients:[{item:'gatherers_draught',count:1,name:"Gatherer's draught"},{item:'duskroot',count:2,name:'Duskroot'},{item:'dragonstone',count:1,name:'Dragonstone'}]},
+    {id:'brew_elixir_of_mastery', name:'Elixir of Mastery',  label:'Potions brewed', category:'Skilling Potions', levelReq:118, xp:1100, ticks:5, item:'elixir_of_mastery', itemName:'Elixir of Mastery',  ingredients:[{item:'artisans_tonic',count:1,name:"Artisan's tonic"},{item:'crimsonherb',count:2,name:'Crimsonherb'},{item:'legacy_shard',count:3,name:'Legacy Shard'}]},
   ],
   runecrafting:[
     // --- Rune Crafting (essence mined in Mining skill) ---
@@ -2527,6 +2538,7 @@ const ACTIONS = {
     ]},
     {id:'void_stalker',      name:'Void Stalker',      category:'Slayer Monsters', levelReq:85, xp:1714, ticks:19, slayerReq:85, stats:{hp:360, attack:70, defence:55},
       drops:[{item:'bones',        itemName:'Bones',        chance:1.00, min:1,max:1, notable:false},
+             {item:'void_bones',   itemName:'Void bones',   chance:0.15, min:1,max:1, notable:false},
              {item:'coins',        itemName:'Coins',        chance:1.00, min:200,max:800, notable:false},
              {item:'abyssal_whip', itemName:'Void Whip',    chance:0.01, min:1,max:1, notable:true},
              {item:'gold_charm',   itemName:'Gold charm',   chance:0.14, min:1,max:1, notable:false},
@@ -2554,6 +2566,7 @@ const ACTIONS = {
              {item:'cooked_salmon',   itemName:'Cooked salmon',      chance:0.15, min:2,max:4,  notable:false}]},
     {id:'void_dragon',        name:'Void Dragon',   category:'Bosses', levelReq:60,  xp:6266,  ticks:130, spec:{type:'big_hit', interval:20, dmg:25, msg:'The Void Dragon breathes void fire!'}, stats:{hp:1500, attack:45, defence:35},
       drops:[{item:'dragon_bones',    itemName:'Dragon bones',       chance:1.00, min:1,max:1, notable:false},
+             {item:'void_bones',      itemName:'Void bones',         chance:0.10, min:1,max:1, notable:false},
              {item:'coins',           itemName:'Coins',              chance:1.00, min:500,max:2000, notable:false},
              {item:'void_drake_head',       itemName:'Void drake head',          chance:0.05, min:1,max:1, notable:true},
              {item:'void_scale',      itemName:'Void scale',         chance:0.10, min:1,max:1, notable:true},
@@ -2672,6 +2685,7 @@ const ACTIONS = {
       stats:{hp:4500, attack:75, defence:65},
       drops:[
         {item:'dragon_bones',      itemName:'Dragon bones',      chance:1.00, min:1,   max:1,    notable:false},
+        {item:'void_bones',        itemName:'Void bones',        chance:1.00, min:1,   max:2,    notable:false},
         {item:'coins',             itemName:'Coins',             chance:1.00, min:1500, max:6000, notable:false},
         {item:'herald_amulet',     itemName:"Herald's amulet",   chance:0.02, min:1,   max:1,    notable:true},
         {item:'dragonstone_charm', itemName:'Dragonstone charm', chance:0.03, min:1,   max:1,    notable:true},
@@ -2763,6 +2777,8 @@ const ACTIONS = {
     { id:'ruined_altar', name:'Ruined altar', label:'Bones offered', category:'Ruined Altar',
       levelReq:1, xp:0, ticks:2, autoBone:true, altarMult:3.5,
       wilderness:true, pkCoinBase:80, pkCoinPerLevel:12 },
+    { id:'meditate', name:'Meditate', label:'Meditations', category:'Meditation',
+      levelReq:1, xp:0, ticks:10, meditate:true },
   ],
   archaeology: ARCH_SITES.map(s => ({
     id:          s.id,
@@ -2824,9 +2840,11 @@ const TOOLS = {
 
 /* Headless-arrow log tiers (best-first for auto-select) */
 
+// Ordered best-first: Prayer actions use the first bone you have
 const BONE_TIERS = [
-  { item:'dragon_bones', name:'Dragon bones', xpBase:72  },
+  { item:'void_bones',   name:'Void bones',   xpBase:110 },
   { item:'wyvern_bones', name:'Wyvern bones', xpBase:85  },
+  { item:'dragon_bones', name:'Dragon bones', xpBase:72  },
   { item:'big_bones',    name:'Big bones',    xpBase:15  },
   { item:'bones',        name:'Bones',        xpBase:4.5 },
 ];
@@ -3641,6 +3659,8 @@ const ITEM_STATS = {
   magic_logs:         {desc:'Magic logs imbued with arcane energy. Used in Firemaking and Fletching.'},
   elder_logs:         {desc:'Elder logs from an ancient tree. Used in high-tier Firemaking and Fletching.'},
   eternal_magic_logs: {desc:'Logs suffused with eternal magic. The rarest timber in the land.'},
+  starbark_logs:      {desc:'Logs from a tree that drank starlight for a thousand years. Burns with a silver flame.'},
+  void_bones:         {desc:'Bones that hum with the emptiness between worlds. The finest offering for Prayer.'},
   // Planks
   plank:         {desc:'A rough-hewn plank. Used in Construction.'},
   oak_plank:     {desc:'A smooth oak plank. Used in Construction.'},
@@ -3981,6 +4001,10 @@ const POTION_EFFECTS = {
   prayer_potion:           { type:'prayer', restore:0.50 },
   supreme_prayer_potion:   { type:'prayer', restore:1.00 },
   master_combat_potion:    { type:'master', boosts:[{boostType:'melee',boost:0.20},{boostType:'defence',boost:0.20},{boostType:'ranged',boost:0.20},{boostType:'magic',boost:0.20}], label:'+20% All Combat Stats' },
+  // Skilling potions — stored in state.skillBuffs (not combat potionBoosts, which auto-redrink)
+  gatherers_draught:       { type:'skilling', stat:'speed_pct', skillType:'gathering', value:0.10, mins:20, label:'+10% gathering speed' },
+  artisans_tonic:          { type:'skilling', stat:'xp_pct',    skillType:'artisan',   value:0.10, mins:20, label:'+10% artisan XP' },
+  elixir_of_mastery:       { type:'skilling', stat:'xp_pct',    skillType:null,        value:0.05, mins:30, label:'+5% all XP' },
 };
 
 const FAIL_MECHANICS = {
@@ -4093,6 +4117,7 @@ function freshState(){
     collectionLog:   {},
     tutorial:        { done: false },
     openCounts:      {},
+    skillBuffs:      {},
     clueCompletions: {},
     clues:        { active: null },
     hardcore:       false,
@@ -4131,6 +4156,21 @@ function grantItem(id, name, qty=1){
   if (name) state.itemNames[id] = name;
 }
 
+// Skilling potion bonus for a stat ('speed_pct' / 'xp_pct') on a skill, from unexpired state.skillBuffs
+function getSkillPotionBonus(stat, skillId){
+  if (!state.skillBuffs || !skillId) return 0;
+  const now = Date.now(), type = SKILL_BY_ID[skillId]?.type;
+  let total = 0;
+  for (const [id, b] of Object.entries(state.skillBuffs)){
+    const e = POTION_EFFECTS[id];
+    if (!e || e.stat !== stat || now >= b.expiresAt) continue;
+    if (e.skillType == null || e.skillType === type) total += e.value;
+  }
+  return total;
+}
+// Meditate (Prayer): bone-free training, XP per action scales with Prayer level
+function meditateXp(){ return 5 + 0.45 * levelForXp(state.skills.prayer.xp); }
+
 function grantXp(skillId, xp, silent=false){
   const sk = state.skills[skillId];
   if (!sk) return;
@@ -4147,6 +4187,8 @@ function grantXp(skillId, xp, silent=false){
   if (achXp || achXpCombat) xp *= (1 + achXp + achXpCombat);
   const sumXp = getSummonBonusForSkill('xp_pct', skillId);
   if (sumXp) xp *= (1 + sumXp);
+  const potXp = getSkillPotionBonus('xp_pct', skillId);
+  if (potXp) xp *= (1 + potXp);
   const capeXp = getCapeBonus('xp_pct', skillId);
   if (capeXp) xp *= (1 + capeXp);
   const petXp = getPetBonus('xp_pct', skillId);
@@ -4539,7 +4581,8 @@ function getLegacyBonus(type){
     case 'offline_hrs': return (state.upgrades.legacy_offline    ? 2 : 0)
                              + (state.upgrades.legacy_offline_2  ? 2 : 0);
     case 'shard_rate':  return (state.upgrades.legacy_doubler    ? 0.005 : 0)
-                             + getPetBonus('legacy_shard_chance', null);
+                             + getPetBonus('legacy_shard_chance', null)
+                             + getArchBonus('shard_rate');
     default: return 0;
   }
 }
@@ -4829,6 +4872,11 @@ function drinkPotion(itemId){
     const addMs = effect.restore * 60 * 1000;
     state.summoning.active.expiresAt = Math.min(Date.now() + 10*60*1000, state.summoning.active.expiresAt + addMs);
     log(`🧿 Drank ${name}. Familiar extended by ${effect.restore} min.`);
+  } else if (effect.type === 'skilling'){
+    if (!state.skillBuffs) state.skillBuffs = {};
+    const _sDur = (state.upgrades?.alchemists_lab ? (1.0 + 0.25 * (1 + getCapeBonus('construction_perk_boost', null))) : 1.0) * (1 + getCapeBonus('potion_duration', null));
+    state.skillBuffs[itemId] = { expiresAt: Date.now() + effect.mins * 60 * 1000 * _sDur };
+    log(`⚗️ Drank ${name}. ${effect.label} for ${Math.round(effect.mins * _sDur)} min.`);
   } else if (effect.type === 'master') {
     if (!state.combat.potionBoosts) state.combat.potionBoosts = {};
     const _mDur = (state.upgrades?.alchemists_lab ? (1.0 + 0.25 * (1 + getCapeBonus('construction_perk_boost', null))) : 1.0) * (1 + getCapeBonus('potion_duration', null));
@@ -6227,7 +6275,7 @@ function getCurrentEffTicks(action, exact = false){
   const jwlSpeed    = getJewelryBonus('speed_pct', state.current?.skillId);
   const warmAura    = state.equipment?.pet === 'pet_fire_sprite' ? 0.02 : 0; // Fire Sprite: 2% faster all skills
   const achSpeed    = getAchievementBonus('speed_pct', state.current?.skillId);
-  const legacySpeed = getLegacyBonus('speed_pct');
+  const legacySpeed = getLegacyBonus('speed_pct') + getSkillPotionBonus('speed_pct', state.current?.skillId);
   if (state.current?.skillId === 'thieving'){
     const agilLevel = effLvl('agility');
     if (action.lock){
@@ -6426,7 +6474,7 @@ function applyOffline(){
   const now = Date.now();
   let elapsed = now - (state.lastSaved || now);
   if (elapsed < 0) elapsed = 0;
-  const capMs = (MAX_OFFLINE_HOURS + getLegacyBonus('offline_hrs')) * 3600 * 1000;
+  const capMs = (MAX_OFFLINE_HOURS + getLegacyBonus('offline_hrs') + getArchBonus('offline_hrs')) * 3600 * 1000;
   const cappedMs = Math.min(elapsed, capMs);
 
   if (!state.current || cappedMs < TICK_MS) return null;
@@ -6848,6 +6896,7 @@ function completeAction(action, silent){
           if (drop.item === 'bones')      { _grantItem = 'big_bones';    _grantName = 'Big bones'; }
           else if (drop.item === 'big_bones')    { _grantItem = 'dragon_bones'; _grantName = 'Dragon bones'; }
           else if (drop.item === 'dragon_bones') { _grantItem = 'wyvern_bones'; _grantName = 'Wyvern bones'; }
+          else if (drop.item === 'wyvern_bones') { _grantItem = 'void_bones';   _grantName = 'Void bones'; }
         }
         grantItem(_grantItem, _grantName, _grantQty);
         state.combatLog.unshift({ name: _grantName, qty: _grantQty, mob: action.name });
@@ -6976,7 +7025,7 @@ function completeAction(action, silent){
   }
   // give xp + check level up
   const _xpAmt = (skillId === 'dungeoneering' && state.upgrades?.dg_xp_boost)
-    ? Math.floor(action.xp * 1.1) : action.xp;
+    ? Math.floor(action.xp * 1.1) : action.meditate ? meditateXp() : action.xp;
   grantXp(skillId, _xpAmt, silent);
   // Divination cape: Clarity — 10% of divination XP also goes to Prayer
   if (skillId === 'divination'){
@@ -7075,7 +7124,7 @@ function rollSkillPet(skillId, action){
   // Skilling pets — 1/5000 per action (0.0002); only if not already owned/equipped.
   // Runs online (via checkBonusDrop) and during offline catch-up.
   const _tryPet = (id, name, icon, msg, chance = 0.0002) => {
-    if ((state.inventory[id] || 0) === 0 && state.equipment?.pet !== id && Math.random() < chance){
+    if ((state.inventory[id] || 0) === 0 && state.equipment?.pet !== id && Math.random() < chance * (1 + getArchBonus('pet_chance'))){
       grantItem(id, name, 1);
       logCollectionDrop('skilling_pets', id, 1);
       log(`${icon} ${msg}`);
@@ -9074,11 +9123,12 @@ function renderActiveSkill(){
       const isSelected = state.current?.skillId === 'prayer' && state.current.actionId === a.id;
       const btn = document.createElement('button');
       btn.className = 'action-btn' + (isSelected ? ' selected' : '');
-      const xpStr   = bestBone ? `${bestBone.name} → ${(bestBone.xpBase*(a.altarMult||1)).toFixed(1)} xp` : 'No bones';
+      const xpStr   = a.meditate ? `No bones needed → ${meditateXp().toFixed(1)} xp`
+                    : bestBone ? `${bestBone.name} → ${(bestBone.xpBase*(a.altarMult||1)).toFixed(1)} xp` : 'No bones';
       const multStr = a.altarMult ? ` · <b>${a.altarMult}×</b> XP` : '';
       const riskStr = a.wilderness ? ' · <span style="color:#f87171">⚔️ Risk</span>' : '';
       btn.innerHTML = `<span>${a.name}</span><span class="meta">${xpStr}${multStr}${riskStr} · ${(a.ticks*TICK_MS/1000).toFixed(1)}s</span>`;
-      btn.disabled  = !bestBone;
+      btn.disabled  = !a.meditate && !bestBone;
       btn.onclick   = () => startAction('prayer', a.id);
       list.appendChild(btn);
     });
@@ -9527,6 +9577,12 @@ function renderItemsPanel(){
         const _ab = state.combat?.potionBoosts?.[_eff.boostType];
         if (_ab && Date.now() < _ab.expiresAt){
           const _mins = Math.ceil((_ab.expiresAt - Date.now()) / 60000);
+          activeLabel = `<span style="font-size:10px;color:var(--accent);margin-left:3px;">${_mins}m</span>`;
+        }
+      } else if (_eff.type === 'skilling'){
+        const _sb = state.skillBuffs?.[k];
+        if (_sb && Date.now() < _sb.expiresAt){
+          const _mins = Math.ceil((_sb.expiresAt - Date.now()) / 60000);
           activeLabel = `<span style="font-size:10px;color:var(--accent);margin-left:3px;">${_mins}m</span>`;
         }
       } else if (_eff.type === 'master'){
