@@ -332,6 +332,14 @@
   .tab-btn:hover{border-color:var(--accent); color:var(--text);}
   .tab-btn.active{border-color:var(--accent); background:var(--accent2); color:var(--text);}
 
+  /* What's new (update notes) */
+  #updateOverlay{ z-index:1100; }
+  .update-sec{ margin-bottom:12px; }
+  .update-sec h4{ margin:0 0 4px; font-size:14px; color:var(--accent); }
+  .update-sec ul{ margin:0; padding-left:18px; }
+  .update-sec li{ font-size:12.5px; line-height:1.5; color:var(--text); }
+  .update-sec li b{ color:var(--text); }
+
   /* Cartomancy */
   .card-grid{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
   .card-slot{display:flex; flex-direction:column; gap:2px; min-width:118px; flex:1 1 118px; max-width:170px;
@@ -463,9 +471,9 @@
 <div id="drawerBackdrop" onclick="closeSkillsDrawer()"></div>
 
 <div class="wrap">
-  <!-- LEFT: all 26 skills -->
+  <!-- LEFT: all skills -->
   <div class="card panel-skills" id="sec-skills">
-    <h2>Skills (26 total)</h2>
+    <h2 id="skillsHeader">Skills (27 total)</h2>
     <div id="skillList"></div>
   </div>
 
@@ -628,6 +636,14 @@
   </div>
 </div>
 
+<!-- What's new overlay (shown once after each update) -->
+<div id="updateOverlay" class="settings-overlay" onclick="if(event.target===this)closeUpdateNotes()">
+  <div class="settings-modal" style="max-width:640px;width:95%;max-height:84vh;overflow-y:auto;">
+    <div id="updateBody"></div>
+    <button class="mini" style="width:100%;margin-top:8px;padding:8px;background:var(--accent);color:#fff;border-color:var(--accent);" onclick="closeUpdateNotes()">Let's go!</button>
+  </div>
+</div>
+
 <!-- Achievements overlay -->
 <div id="achievementsOverlay" class="settings-overlay" onclick="if(event.target===this)closeAchievements()">
   <div class="settings-modal" style="max-width:720px;width:95%;max-height:82vh;overflow-y:auto;">
@@ -740,7 +756,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 
    HOW THIS FILE IS ORGANISED (read top to bottom):
      1. CONFIG          — knobs you can tweak
-     2. GAME DATA       — the 26 skills + woodcutting trees (edit these to add content)
+     2. GAME DATA       — the skills + woodcutting trees (edit these to add content)
      3. XP MATH         — experience formula
      4. STORAGE         — save/load that survives sandboxes and works as a real file
      5. STATE           — the player's save data
@@ -1068,7 +1084,7 @@ const MAX_CHARS = 5;
 let activeCharId = null;
 
 /* ---------- 2. GAME DATA ----------
-   SKILL_ROADMAP: all 26 skills. `implemented:true` = playable now.
+   SKILL_ROADMAP: every skill. `implemented:true` = playable now.
    To "turn on" a skill later: set implemented:true and add its actions to ACTIONS. */
 const SKILL_TYPES = ['gathering','artisan','combat','support','elite'];
 const TYPE_LABEL  = {gathering:'Gathering', artisan:'Artisan', combat:'Combat', support:'Support', elite:'Elite'};
@@ -7991,6 +8007,74 @@ function renderTutorial(){
     </div>`;
 }
 
+/* ---------- WHAT'S NEW ---------- */
+// Bump GAME_UPDATE.id with each release; players see the notes once on their next launch.
+const UPDATE_SEEN_KEY = 'idlewright_update_seen';
+const GAME_UPDATE = {
+  id: '2026-12-23-christmas',
+  title: "🎄 What's new — The Christmas Update",
+  intro: 'A big one! Here is everything that changed since your last visit.',
+  sections: [
+    { title: '🎄 Christmas', items: [
+      '<b>New quest: A Frostbitten Christmas</b> — Krampus has stolen Christmas! Needs Woodcutting 15, Cooking 25 and Crafting 20. Rewards a Santa hat, crackers and mince pies.',
+      '<b>Krampus</b> — a repeatable level 40 boss. Every kill drops a <b>Christmas cracker</b>, with rare Krampus horns and the ⛄ Snowling pet.',
+      '<b>Christmas crackers</b> hold a paper party hat in five colours, a rare Snow-white hat or a very rare Golden hat — plus a terrible joke.',
+      '<b>Christmas theme</b> with falling snow is now the default. Prefer another? Change it any time in Settings → Theme.',
+    ]},
+    { title: '🃏 New skill: Cartomancy', items: [
+      'Press <b>blank cards</b> from planks, then <b>Inscribe</b> them with Divination energy to draw cards. Any action in any skill can also drop that skill\'s card.',
+      'One card per skill plus 3 rare specials. Combine 3 of a rank into the next (I → II → III), build a deck of up to 12 cards and unlock set bonuses.',
+    ]},
+    { title: '📜 Five new quests', items: [
+      "<b>The Smuggler's Ledger</b> (Thieving 45) — new Smuggler pickpocket target and +5% Thieving XP.",
+      '<b>Roots of the Old Grove</b> (Farming 55) — crops grow 10% faster, permanently.',
+      '<b>The Cold Forge</b> (Smithing 70) — Smithing and Mining 5% faster, permanently.',
+      '<b>Song of the Deep Water</b> (Fishing 80) — the Abyssal Trench and the Abyssal eel, the best food in the game.',
+      '<b>The Starbound Expedition</b> (Archaeology 105) — the Astral Warden boss and its Astral sigil.',
+    ]},
+    { title: '⛰️ New high-level content', items: [
+      '<b>Starbark tree</b> (Woodcutting 105) and burning Starbark logs (Firemaking 105).',
+      '<b>Void bones</b> — the best bones for Prayer — and <b>Meditate</b>, which trains Prayer without bones.',
+      "<b>Skilling potions</b> (Herblore 102–118): Gatherer's draught, Artisan's tonic and Elixir of Mastery.",
+      '<b>Sunken Observatory</b> dig site (Archaeology 110) with three brand-new perks.',
+      '<b>Crystal sprite pouch</b> (Summoning 86) and the <b>Wooden stool</b> (Construction 1).',
+    ]},
+    { title: '⚡ Faster online play', items: [
+      'Online actions took one tick longer than they should — now fixed, so most skills are <b>9–33% faster</b> online and match offline progress.',
+      'Small speed bonuses (familiars, pets, capes, Legacy upgrades) were being rounded away on short actions. They now always count in full.',
+    ]},
+    { title: '✨ Changes', items: [
+      'New setting: <b>Hide outdated tiers</b> (Settings → Gameplay) hides gear recipes you have already outgrown.',
+      '<b>Boss pets reworked</b> so every pet is unique: Lich Familiar (Undying), Void Wyrm (+25% coins) and Void Herald (double clue chance).',
+      '<b>T99/T100 tool charms</b> can now be bought in the Legacy Exchange — the top axes and pickaxes are finally unlockable.',
+      'Metals renamed: Rune → <b>Cobalt</b>, Orikalkum → <b>Sunsteel</b>, Necronium → <b>Duskiron</b>, Bane → <b>Blightsteel</b>, Elder rune → <b>Starmetal</b>, Primal → <b>Worldcore</b>. Your items are unchanged.',
+      'Prayer now uses your <b>best bones first</b>. Every item now has a <b>hover tooltip</b>.',
+    ]},
+    { title: '🐛 Fixes', items: [
+      'Venomous staff, Tremor wand, Venomous scythe and Sovereign wand can now be crafted.',
+      "Green, blue and black d'hide armour can now be crafted from dragon drops.",
+      'Coal and runite ore from monsters and Ore Sense now give the real items. Old ones in your bank were converted automatically.',
+      'The Dungeoneering pet can now drop during offline progress, with much better odds per floor.',
+      'Fixed a hidden crash that skipped pet and clue rolls when some bonus drops fired.',
+      'Fixed a way to skip the Lost City quest requirements.',
+    ]},
+  ],
+};
+function renderUpdateNotes(){
+  let html = `<h3 style="margin:0 0 4px;">${GAME_UPDATE.title}</h3><p style="font-size:12px;color:var(--dim);margin:0 0 12px;">${GAME_UPDATE.intro}</p>`;
+  for (const sec of GAME_UPDATE.sections)
+    html += `<div class="update-sec"><h4>${sec.title}</h4><ul>${sec.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
+  $('updateBody').innerHTML = html;
+}
+function openUpdateNotes(){ renderUpdateNotes(); $('updateOverlay').classList.add('open'); }
+function closeUpdateNotes(){ $('updateOverlay').classList.remove('open'); rawSave(UPDATE_SEEN_KEY, GAME_UPDATE.id); }
+// On launch: show the notes once per update to returning players; brand-new players skip them
+function maybeShowUpdateNotes(hadSave){
+  if (rawLoad(UPDATE_SEEN_KEY) === GAME_UPDATE.id) return;
+  if (!hadSave){ rawSave(UPDATE_SEEN_KEY, GAME_UPDATE.id); return; }
+  openUpdateNotes();
+}
+
 function openAchievements(){ $('achievementsOverlay').classList.add('open'); checkAchievements(); renderAchievements(); }
 function closeAchievements(){ $('achievementsOverlay').classList.remove('open'); }
 function setAchFilter(f){ achFilter = f; renderAchievements(); }
@@ -9087,6 +9171,11 @@ function renderSettings(){
   wikiBtn.textContent = '📚 Open Wiki';
   wikiBtn.onclick = () => window.open('https://github.com/UselessTechSupport/idle-skiller/wiki', '_blank');
   row(resGrp, 'Wiki', 'Full guide — skills, bosses, quests, and more', wikiBtn);
+  const newsBtn = document.createElement('button');
+  newsBtn.className = 'mini';
+  newsBtn.textContent = "🎄 What's new";
+  newsBtn.onclick = () => { closeSettings(); openUpdateNotes(); };
+  row(resGrp, "What's new", 'See everything in the latest update', newsBtn);
 }
 
 function buyLegacyUpgrade(id){
@@ -10518,6 +10607,8 @@ function init(){
   }
 
   showOffline(offline);
+  maybeShowUpdateNotes(hadSave);
+  if ($('skillsHeader')) $('skillsHeader').textContent = `Skills (${SKILL_ROADMAP.filter(s => s.implemented).length} total)`;
 
   render();
   renderLog();
